@@ -1,5 +1,8 @@
 # whiteboard-programming (AMPL)
 
+**Superseded for new models (2026-12-05): write them in Julia, `julia.md`.** This page is for the AMPL models that
+exist: keep them, in their `ampl/` folder.
+
 His decision (2026-11-23): AMPL joins whiteboard programming and "minmax it" as a standard for maximum optimization,
 next to Lean 4. Final code stays C or Rust (availability), Go/Python or bash where the ecosystem asks; AMPL is **only
 maths, logic and optimization**, never shipped code. It is a check that the design is right, one more technique

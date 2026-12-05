@@ -71,7 +71,7 @@ niż na dysku kisić"):
 - `orchestrator` #agents #delegation #providers #llm #council #workflow #skills #routing #cli #mcp
 - `publish-anything` #publish #secrets #privacy #comments #github #release #security #quality
 - `skill-everything` #thirdparties #meta #skills #memory
-- `whiteboard-programming` #dev #design #architecture #lean4 #formal #memory #performance #docs #c #dod #workflow #julia #ampl #optimization #minmax
+- `whiteboard-programming` #dev #design #architecture #lean4 #formal #memory #performance #docs #c #dod #workflow #rust #julia #ampl #optimization #minmax
 
 ### Priority 2 - load when the task is one of these
 - `alienspace` #thinking #research #ideas

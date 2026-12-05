@@ -1,10 +1,10 @@
 ---
 name: whiteboard-programming
-description: Design before the keyboard - documentation first (describe every feature, close the scope) or proofs first (memory layout and invariants as Lean 4, then C), so risky optimizations become safe. Use when starting a project, designing a data structure, file format or interface, before a hard optimization, or on whiteboard, tablica, dowody najpierw, uklad pamieci, julia, jump, ampl, minmax, optimal layout.
+description: Design before the keyboard - documentation first (describe every feature, close the scope) or proofs first (memory layout and invariants as Lean 4, then C), so risky optimizations become safe. Use when starting a project, designing a data structure, file format or interface, before a hard optimization, or on whiteboard, tablica, dowody najpierw, uklad pamieci, highs, julia, jump, ampl, minmax, optimal layout.
 metadata:
   priority: "1"
-  tags: "#dev #design #architecture #lean4 #formal #memory #performance #docs #c #dod #workflow #julia #ampl #optimization #minmax"
-  requires: "skill:code ?cmd:lake ?cmd:julia ?cmd:ampl"
+  tags: "#dev #design #architecture #lean4 #formal #memory #performance #docs #c #dod #workflow #rust #julia #ampl #optimization #minmax"
+  requires: "skill:code ?cmd:lake ?cmd:cargo ?cmd:cmake ?cmd:julia ?cmd:ampl"
 ---
 
 # whiteboard-programming
@@ -69,14 +69,14 @@ which links of the chain are proved (spec = model) and which are tested (model =
 input where the domain is finite, seeded random elsewhere). Time-box a proof; a proof that does not close in a session
 is a signal the design is too clever - simplify the layout, not the theorem.
 
-## 3b. Numbers (Julia + JuMP, `references/julia.md`)
+## 3b. Numbers (Rust + HiGHS, `references/rust.md`)
 
-His decision (2026-12-05): new optimization models are written in Julia with JuMP and HiGHS, because the licence is
-better (MIT) than AMPL's. Where the design asks "what is the best choice under these limits" (ergokeys layout, arena
-size classes, field order, chunk and thread counts, which checks fit a budget), write the model over measured data,
-solve, and hold the C constant or heuristic to the optimum. Lean proves code = spec, the model shows spec = best, the
-benchmark shows it is fast. Final code stays C or Rust (Go, Python, bash where the ecosystem asks); the model is a
-check. The AMPL models written before stay as they are, in an `ampl/` folder of their own (`references/ampl.md`).
+His decision (2026-12-05): new optimization models are written in Rust, with good_lp and the HiGHS solver, all MIT.
+Where the design asks "what is the best choice under these limits" (ergokeys layout, arena size classes, field order,
+chunk and thread counts, which checks fit a budget), write the model over measured data, solve, and hold the C constant
+or heuristic to the optimum. Lean proves code = spec, the model shows spec = best, the benchmark shows it is fast. Final
+code stays C or Rust (Go, Python, bash where the ecosystem asks); the model is a check. The Julia (`references/julia.md`)
+and AMPL (`references/ampl.md`) models written before stay as they are, each in a folder of its own.
 
 ## 4. Code
 

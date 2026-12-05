@@ -1,6 +1,6 @@
 # whiteboard-programming (AMPL)
 
-**Superseded for new models (2026-12-05): write them in Julia, `julia.md`.** This page is for the AMPL models that
+**Superseded for new models (2026-12-05): write them in Rust, `rust.md`.** This page is for the AMPL models that
 exist: keep them, in their `ampl/` folder.
 
 His decision (2026-11-23): AMPL joins whiteboard programming and "minmax it" as a standard for maximum optimization,

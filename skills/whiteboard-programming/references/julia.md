@@ -1,5 +1,8 @@
 # whiteboard-programming (Julia + JuMP)
 
+**Superseded for new models the same day (2026-12-05): write them in Rust, `rust.md`.** This page is for the Julia
+models that exist.
+
 His decision (2026-12-05): Julia replaces AMPL for new models ("lepsza licencja"); AMPL code is kept, separated into
 `ampl/`. Lean, Julia and AMPL each in its own folder. The working example is devframework `src/julia/`.
 

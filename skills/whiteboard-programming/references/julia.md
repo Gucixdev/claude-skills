@@ -41,6 +41,8 @@ end
 
 - Building it with the default number of code-generation threads peaked at 7 GB virtual and thrashed the swap; it was
   stopped unfinished. Set `JULIA_IMAGE_THREADS=1`, run at idle priority, and keep `TMPDIR` off `/tmp`.
+- One thread still peaked at 5.4 GB; with a desktop and other programs open it had used 137 s of CPU in 13 minutes
+  (the rest waiting for swap) when it was stopped. Start it with about 6 GB free, otherwise do without.
 - Keep PackageCompiler in a separate environment on `JULIA_LOAD_PATH`; the models' project does not load it.
 - The image is tied to the Julia version and the exact packages: stamp it and ignore a stale one.
 

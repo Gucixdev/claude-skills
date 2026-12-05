@@ -6,7 +6,8 @@ His decision (2026-12-05): Julia replaces AMPL for new models ("lepsza licencja"
 ## Shape of a project's `julia/`
 
 - `Project.toml` + `Manifest.toml` (JuMP, HiGHS; both MIT).
-- `Opt.jl` includes `models/NAME.jl`: one function per question, from measured data to the optimum.
+- The folder is a package: `src/Opt.jl` includes `models/NAME.jl` (one function per question, from measured data to
+  the optimum) and runs every model once in a `PrecompileTools.@compile_workload`.
 - `test/runtests.jl`: every model against brute force on seeded random instances. A solver answer is only as right as
   the model, and brute force on small instances catches a wrong model.
 - `run` (0 args), `jl` (julia with the project and the sysimage when current), `image` (build `bin/jump.so`).
@@ -33,7 +34,12 @@ function assign(freq, cost)                      # letters to key slots, least e
 end
 ```
 
-## Cold start and the sysimage
+## Cold start, memory and the sysimage
+
+First choice, the package workload above: Julia keeps the compiled code in the package cache. Measured 2026-12-05 on
+the five devframework models: 6.6 s and 630 MB from source, 1.6 s and 420 MB from the cache, which takes 8 s and
+700 MB to build. Julia alone is 170 MB, with JuMP and HiGHS loaded 420 MB; `--heap-size-hint=300M` took the from-source
+run from 580 to 480 MB. A sysimage is for the rare case this is not enough.
 
 `using JuMP` plus a first solve compiles for several seconds. A sysimage (PackageCompiler `create_sysimage(["JuMP",
 "HiGHS"]; sysimage_path, project, precompile_execution_file)`, then `julia --sysimage=...`) removes it. Facts learned

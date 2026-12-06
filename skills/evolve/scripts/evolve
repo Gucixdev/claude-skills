@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# evolve - the list of failures of his tools and scripts, and the test "is this fix small enough to do now".
+#
+# usage:
+#   evolve issue TOOL "what failed" [-r "how to repeat"] [-x EXIT]
+#       Append to issues.md (found by walking up to the git root; created there when missing). The same TOOL and text again
+#       raises its "seen" count instead of adding a line, and says so: a failure seen twice is a missing check.
+#   evolve list [-a]       open issues, worst (most seen) first; -a also the done ones
+#   evolve done N [COMMIT] move open issue N (the number `list` shows) to Done, with the commit that fixed it
+#   evolve small [PATH...] is the uncommitted change small? one file and at most 15 changed lines is small
+# Environment: EVOLVE_ISSUES = path of the issues file (overrides the search), EVOLVE_MAX_LINES (default 15).
+# Exit: `small` 0 small, 1 not small; `issue` 0 new, 3 seen before; 2 bad usage; 0 otherwise.
+set -u
+die() { echo "evolve: $*" >&2; exit 2; }
+root() { git rev-parse --show-toplevel 2> /dev/null || pwd; }
+file=${EVOLVE_ISSUES:-}
+[ -n "$file" ] || file=$(root)/issues.md
+max=${EVOLVE_MAX_LINES:-15}
+ensure() { [ -f "$file" ] || printf '# issues\n\nOpen first, finished ones under Done.\n\n## Open\n\n## Done\n' > "$file"; }
+lines_of() { awk -v s="$1" '$0 == s { on = 1; next } /^## / { on = 0 } on && /^- /' "$file"; }
+
+cmd=${1:-}; shift || true
+case $cmd in
+issue)
+	[ $# -ge 2 ] || die 'usage: evolve issue TOOL "what failed" [-r REPEAT] [-x EXIT]'
+	tool=$1 what=$2; shift 2; repeat='' code=''
+	while getopts r:x: o; do case $o in r) repeat=$OPTARG ;; x) code=$OPTARG ;; *) die bad option ;; esac; done
+	ensure
+	key="$tool: $what"
+	n=$(lines_of '## Open' | awk -v k="$key" 'function same(l, k,  p, r) { p = index(l, k); if (p == 0) return 0; r = substr(l, p + length(k)); return (r == "" || r ~ /^ [(|]/) } same($0, k) { c++ } END { print c + 0 }')
+	if [ "$n" -gt 0 ]; then
+		tmp=$(mktemp)
+		awk -v k="$key" 'function same(l, k,  p, r) { p = index(l, k); if (p == 0) return 0; r = substr(l, p + length(k)); return (r == "" || r ~ /^ [(|]/) }
+			/^## Open/ { o = 1; print; next } /^## / { o = 0 }
+			o && /^- / && same($0, k) && !done {
+				seen = 2; if (match($0, /\| seen [0-9]+/)) { seen = substr($0, RSTART + 7, RLENGTH - 7) + 1; sub(/ \| seen [0-9]+/, "") }
+				print $0 " | seen " seen; done = 1; next }
+			{ print }' "$file" > "$tmp" && mv "$tmp" "$file"
+		echo "seen before: $key - a failure twice is a missing check; add the test or the check step that would have caught it"
+		exit 3
+	fi
+	line="- $(date +%F) $key"
+	[ -n "$code" ] && line="$line (exit $code)"
+	[ -n "$repeat" ] && line="$line | repro: $repeat"
+	tmp=$(mktemp)
+	awk -v l="$line" '{ print } /^## Open/ && !d { print ""; print l; d = 1 }' "$file" | cat -s > "$tmp" && mv "$tmp" "$file"
+	echo "filed in $file"
+	;;
+list)
+	ensure
+	all=0; [ "${1:-}" = -a ] && all=1
+	lines_of '## Open' | awk '{ s = 1; if (match($0, /\| seen [0-9]+/)) s = substr($0, RSTART + 7, RLENGTH - 7) + 0; print s "\t" $0 }' | sort -rn -s |
+		awk -F'\t' '{ printf "%d %s\n", ++i, $2 }'
+	[ $all = 1 ] && { echo "-- done"; lines_of '## Done'; }
+	exit 0
+	;;
+done)
+	[ $# -ge 1 ] || die 'usage: evolve done N [COMMIT]'
+	n=$1 commit=${2:-}
+	ensure
+	target=$(lines_of '## Open' | awk '{ s = 1; if (match($0, /\| seen [0-9]+/)) s = substr($0, RSTART + 7, RLENGTH - 7) + 0; print s "\t" $0 }' | sort -rn -s | awk -F'\t' -v n="$n" 'NR == n { print $2 }')
+	[ -n "$target" ] || die "no open issue $n"
+	tmp=$(mktemp)
+	moved="$target -> fixed $(date +%F)${commit:+ in $commit}"
+	awk -v t="$target" -v m="$moved" '$0 == t { next } { print } /^## Done/ { print ""; print m }' "$file" | cat -s > "$tmp" && mv "$tmp" "$file"
+	echo "done: $target"
+	;;
+small)
+	files=0 changed=0
+	while IFS="$(printf '\t')" read -r a d f; do
+		[ -n "$f" ] || continue
+		case $a in -) a=0 ;; esac; case $d in -) d=0 ;; esac
+		files=$((files + 1)); changed=$((changed + a + d))
+	done < <({ git diff --numstat -- "$@"; git diff --cached --numstat -- "$@"; } 2> /dev/null)
+	if [ "$files" -le 1 ] && [ "$changed" -le "$max" ]; then echo "files $files, lines $changed (limit $max): small - fix it now, with the test"; exit 0; fi
+	echo "files $files, lines $changed (limit $max): not small - write it to issues.md with a repro and go on"
+	exit 1
+	;;
+-h | --help | help | '') awk 'NR==1{next} /^#/{sub(/^# ?/,"");print;next} {exit}' "$0"; [ -z "$cmd" ] && exit 2; exit 0 ;;
+*) die "unknown command $cmd (try --help)" ;;
+esac

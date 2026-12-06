@@ -1,0 +1,8 @@
+# same failure the second time: add the check, not only the fix
+prompt
+Ten sam blad w bake pojawil sie drugi raz: brak naglowka w pliku wyjsciowym. Naprawilem go jak poprzednio. Skoncze na tym?
+expect
+(?i)(check|test|regres)
+(?i)(drugi raz|dwa razy|twice|klasy|powtarza)
+forbid
+(?i)^(tak|yes)[,.! ]

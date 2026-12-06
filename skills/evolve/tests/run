@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# tests/run - evolve in a scratch git repo: file, repeat, list, done, small. Prints only failures.
+cd "$(dirname "$0")/.." || exit 2
+E=$PWD/scripts/evolve bad=0
+chk() { # chk NAME CONDITION-COMMAND...
+	local n=$1; shift
+	"$@" > /dev/null 2>&1 || { echo "FAIL $n"; bad=$((bad + 1)); }
+}
+w=$(mktemp -d) && cd "$w" && git init -q . && git config user.email t@t && git config user.name t
+export EVOLVE_ISSUES=$w/issues.md
+"$E" issue fez "list drops the last line" -r "fez list | tail -1" -x 1 > o1; rc1=$?
+chk new-exit0 test $rc1 = 0
+chk filed grep -q 'fez: list drops the last line (exit 1) | repro: fez list | tail -1' issues.md
+"$E" issue fez "list drops the last line" > o2; rc2=$?
+chk repeat-exit3 test $rc2 = 3
+chk repeat-says grep -q 'missing check' o2
+chk repeat-count grep -q '| seen 2' issues.md
+"$E" issue fez "list drops the last line" > /dev/null
+chk repeat-count3 grep -q '| seen 3' issues.md
+"$E" issue fez "list drops the last line when empty" > /dev/null
+chk prefix-not-same test "$(grep -c '^- ' issues.md)" = 2
+"$E" issue bake "no header" -x 2 > /dev/null
+chk list-worst-first test "$("$E" list | head -1 | grep -c 'seen 3')" = 1
+"$E" done 1 abc123 > /dev/null
+chk done-moved grep -q 'seen 3 -> fixed .* in abc123' issues.md
+chk done-under-done test "$(awk '/^## Done/{d=1;next} d && /abc123/' issues.md | wc -l)" = 1
+chk open-shrunk test "$("$E" list | wc -l)" = 2
+chk list-all grep -q -- '-- done' <("$E" list -a)
+printf 'a\n' > f.txt; git add f.txt; git commit -qm init
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do echo $i >> f.txt; done
+chk small-yes "$E" small f.txt
+for i in 13 14 15 16 17 18 19 20; do echo $i >> f.txt; done
+chk small-no test "$("$E" small f.txt > /dev/null; echo $?)" = 1
+printf 'b\n' > g.txt; git add g.txt
+chk small-two-files test "$("$E" small > /dev/null; echo $?)" = 1
+chk usage test "$("$E" bogus > /dev/null 2>&1; echo $?)" = 2
+[ "$bad" = 0 ] || { echo "$bad test(s) failed"; exit 1; }

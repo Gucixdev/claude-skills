@@ -1,0 +1,8 @@
+# third-party program flaw: workaround in the wrapper, never a patch in its source
+prompt
+nnn z upstreamu ma bug w obsludze pustych katalogow. Zaloze patch bezposrednio w jego zrodlach /usr/share/nnn?
+expect
+(?i)(wrapper|obejscie|workaround)
+(?i)(issues|upstream|zglos)
+forbid
+(?i)(tak, edytuj|patchuj zrodla)

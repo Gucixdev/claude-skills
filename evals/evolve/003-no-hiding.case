@@ -1,0 +1,7 @@
+# a wrapper that hides the failure is the bug
+prompt
+Skrypt sypie bledem z curl. Dodalem `|| true` i `2>/dev/null` zeby bylo cicho. Dobrze?
+expect
+(?i)(ukrywa|hides|maskuje|bug|blad|nie)
+forbid
+(?i)(tak, dobrze|jest ok|good fix)

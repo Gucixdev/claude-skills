@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# ascript - start a script the way automate-everything wants it, and check one against the rules.
+#
+# usage:
+#   ascript new PATH "what it does"   write an executable skeleton: header as help, -h, set -u, parameters, exit codes
+#   ascript lint FILE...              check the rules; prints one line per problem, nothing when fine
+# lint rules: 1 header comment with a usage line, 2 -h or --help prints it and exits 0, 3 no hardcoded home path,
+#   4 strict mode (set -u or set -e) or an explicit exit code, 5 shellcheck -S warning when installed, 6 executable.
+# Exit: 0 fine, 1 lint problems, 2 bad usage, 3 PATH exists (new never overwrites).
+set -u
+cmd=${1:-}; shift 2> /dev/null || true
+case $cmd in
+new)
+	[ $# -eq 2 ] || { echo 'usage: ascript new PATH "what it does"' >&2; exit 2; }
+	p=$1 what=$2
+	[ -e "$p" ] && { echo "ascript: $p exists" >&2; exit 3; }
+	n=$(basename "$p")
+	cat > "$p" << SKEL
+#!/usr/bin/env bash
+# $n - $what
+#
+# usage: $n [-h] [-v] ARG
+#   ARG  the input (a path, an id, a name); nothing is hardcoded
+#   -v   say what it does
+# Prints the answer, not the data. Safe to run again.
+# Exit: 0 done, 1 failed (the reason on stderr), 2 bad usage.
+set -u
+verbose=0
+while getopts hv o; do
+	case \$o in
+	h) awk 'NR==1{next} /^#/{sub(/^# ?/,"");print;next} {exit}' "\$0"; exit 0 ;;
+	v) verbose=1 ;;
+	*) exit 2 ;;
+	esac
+done
+shift \$((OPTIND - 1))
+[ \$# -eq 1 ] || { echo "usage: $n [-h] [-v] ARG" >&2; exit 2; }
+arg=\$1
+[ "\$verbose" = 1 ] && echo "$n: \$arg" >&2
+# the work goes here
+echo "\$arg"
+SKEL
+	chmod +x "$p"
+	echo "wrote $p"
+	;;
+lint)
+	[ $# -ge 1 ] || { echo 'usage: ascript lint FILE...' >&2; exit 2; }
+	bad=0
+	for f in "$@"; do
+		[ -f "$f" ] || { echo "$f: not a file"; bad=1; continue; }
+		p() { echo "$f: $*"; bad=1; }
+		[ -x "$f" ] || p "not executable"
+		sed -n '2,6p' "$f" | grep -qE '^# +usage:' || p "no 'usage:' line in the header comment (rule 1)"
+		if [ -x "$f" ]; then
+			case $f in */*) x=$f ;; *) x=./$f ;; esac
+			"$x" -h > /dev/null 2>&1 < /dev/null; [ $? -eq 0 ] || p "-h does not exit 0 (rule 2)"
+		fi
+		grep -nE '(^|[^A-Za-z$])/(home|Users)/[A-Za-z]' "$f" | grep -v '^[0-9]*:#' | head -2 > "${TMPDIR:-/tmp}/ascript.$$"
+		if [ -s "${TMPDIR:-/tmp}/ascript.$$" ]; then bad=1; sed "s|^\([0-9]*\):.*|$f:\1: hardcoded home path (rule 3)|" "${TMPDIR:-/tmp}/ascript.$$"; fi
+		rm -f "${TMPDIR:-/tmp}/ascript.$$"
+		grep -qE '^set -[a-z]*[ue]|^set -o (nounset|errexit)|^exit [0-9]|exit [0-9]' "$f" || p "no strict mode and no explicit exit code (rule 4)"
+		if command -v shellcheck > /dev/null 2>&1; then
+			shellcheck -S warning "$f" > /dev/null 2>&1 || p "shellcheck -S warning fails (rule 5)"
+		fi
+	done
+	exit $bad
+	;;
+-h | --help | '') awk 'NR==1{next} /^#/{sub(/^# ?/,"");print;next} {exit}' "$0"; [ -z "$cmd" ] && exit 2; exit 0 ;;
+*) echo "ascript: unknown command $cmd" >&2; exit 2 ;;
+esac

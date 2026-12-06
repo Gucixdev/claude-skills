@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# tests/run - ascript: a new skeleton lints clean and runs; each broken rule is reported; new never overwrites.
+cd "$(dirname "$0")/.." || exit 2
+A=$PWD/scripts/ascript bad=0
+chk() { local n=$1; shift; "$@" > /dev/null 2>&1 || { echo "FAIL $n"; bad=$((bad + 1)); }; }
+w=$(mktemp -d); cd "$w" || exit 2
+chk new "$A" new t1 "echo its argument"
+chk new-exec test -x t1
+chk new-lint-clean "$A" lint t1
+chk new-runs test "$(./t1 hello)" = hello
+chk new-help grep -q 'usage: t1' <(./t1 -h)
+chk new-help-exit0 ./t1 -h
+chk new-badusage test "$(./t1 > /dev/null 2>&1; echo $?)" = 2
+chk new-noclobber test "$("$A" new t1 x > /dev/null 2>&1; echo $?)" = 3
+printf '#!/usr/bin/env bash\necho hi\n' > b1; chmod +x b1
+chk no-header grep -q 'usage' <("$A" lint b1)
+chk lint-exit1 test "$("$A" lint b1 > /dev/null; echo $?)" = 1
+printf '#!/usr/bin/env bash\n# b2 - x\n#\n# usage: b2\nset -u\ncd /%s/someone/x || exit 1\n' home > b2; chmod +x b2
+chk home-path grep -q 'hardcoded home path' <("$A" lint b2)
+printf '#!/usr/bin/env bash\n# b3 - x\n#\n# usage: b3\nset -u\necho hi\n' > b3
+chk not-exec grep -q 'not executable' <("$A" lint b3)
+chk usage test "$("$A" bogus > /dev/null 2>&1; echo $?)" = 2
+[ "$bad" = 0 ] || { echo "$bad test(s) failed"; exit 1; }

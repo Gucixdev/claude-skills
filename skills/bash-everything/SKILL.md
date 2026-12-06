@@ -3,7 +3,7 @@ name: bash-everything
 description: Rewrite or wrap an app as one bash file on coreutils - how a GUI becomes a single-file CLI and TUI, structure of his Gucixdev/bash tools (header as help, wrap the real program, degrade instead of dying, lazytui menus), data as TSV, safety (mktemp, trap, flock), tests with bats and fake binaries. Use for any bash tool, rewrite, wrapper or shell automation.
 metadata:
   priority: "2"
-  tags: "#thirdparties #bash #shell #cli #tui #rewrite #unix #dev"
+  tags: "#thirdparties #bash #shell #cli #tui #rewrite #unix #dev #domain-code"
   requires: "skill:rea skill:ui skill:code cmd:bash cmd:awk cmd:sed ?cmd:fzf ?cmd:jq|python3 ?cmd:shellcheck ?cmd:bats"
 ---
 

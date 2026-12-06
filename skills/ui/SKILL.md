@@ -3,7 +3,7 @@ name: ui
 description: Interfaces and media - CLIs, TUIs and GUIs the way he likes them (lazytui, green on dark, bitmap fonts, springs), web at zero cost (static first, WASM), images, video, audio, fonts and 3D from the command line. Use for any interface, website or media conversion.
 metadata:
   priority: "2"
-  tags: "#thirdparties #ui #ux #tui #cli #design #animation #dev #webdev #web #html #css #wasm #typescript #media #images #video #audio #fonts #3d #imagemagick #ffmpeg #assimp"
+  tags: "#thirdparties #ui #ux #tui #cli #design #animation #dev #webdev #web #html #css #wasm #typescript #media #images #video #audio #fonts #3d #imagemagick #ffmpeg #assimp #domain-code"
   requires: "?cmd:fzf ?cmd:tmux ?font:fixed ?cmd:node ?cmd:clang ?cmd:morph ?cmd:magick|convert ?cmd:ffmpeg ?cmd:ffprobe ?cmd:fc-list ?cmd:fontforge ?cmd:assimp ?cmd:blender"
 ---
 

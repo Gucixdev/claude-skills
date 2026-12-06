@@ -3,7 +3,7 @@ name: workflow
 description: How work runs with him - keep going without check-ins, the round loop (code, tests, lean4, allocator check, bench, commit), loop until a check passes, braindump before building, vibemix, forks only when he asks, free providers and councils for second opinions. Applies to every multi-step task.
 metadata:
   priority: "0"
-  tags: "#session #autonomy #tasks #workflow #loop #testing #agents #delegation #ideas #notes #capture #design #thinking #reverse-engineering #dev #llm #providers #limits #council #models #review #decisions"
+  tags: "#session #autonomy #tasks #workflow #loop #testing #agents #delegation #ideas #notes #capture #design #thinking #reverse-engineering #dev #llm #providers #limits #council #models #review #decisions #domain-meta"
   requires: "?cmd:timeout ?mcp:openrouter ?cmd:ollama|llama-server"
 ---
 

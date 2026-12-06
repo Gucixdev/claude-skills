@@ -3,7 +3,7 @@ name: paying-demand
 description: "Find what to build from money that already flows - apps and businesses with verified revenue, their 1-2 star reviews clustered into what users hate, and a better version that fixes exactly that instead of a clone; mobile apps first (Android from Linux). Use for co budowac, na czym zarobic, pomysl na apke, aplikacja mobilna, find businesses that already make money, app idea, validate demand, negative reviews, clone but better."
 metadata:
   priority: "2"
-  tags: "#business #thinking #decisions #scraping #mobile"
+  tags: "#business #thinking #decisions #scraping #mobile #domain-business"
   requires: "skill:founder skill:scrape-everything ?skill:economist ?py:google_play_scraper ?cmd:curl ?cmd:jq|python3"
   upstream: "video: Jack Roberts, I Asked Claude to Find Me Businesses That Already Make Money (his request 2026-11-19)"
 ---

@@ -3,7 +3,7 @@ name: seed
 description: "Start a new project or skill from a GitHub repo as a seed - shallow clone with no history, renamed, with his conventions (README Origin section, ./test, ./install, MIT licence beside the upstream one); refuses copyleft and unlicensed code. Runs scripts/seed. Use for seed, ziarno, zaloz projekt z repo, start from this repo, fork without history, clone and rename, template from github, skill from a repo."
 metadata:
   priority: "2"
-  tags: "#scaffold #github #license #skills #dev"
+  tags: "#scaffold #github #license #skills #dev #domain-code"
   requires: "skill:conventions skill:which-license skill:publish-anything cmd:git cmd:perl cmd:tar"
 ---
 

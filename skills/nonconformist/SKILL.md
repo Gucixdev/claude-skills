@@ -3,7 +3,7 @@ name: nonconformist
 description: "Test a plan against the conventional answer - list what everyone assumes, check if the reason still holds, and propose one deliberate alternative with its cost and a cheap test. Use for nonconformist, pod prad, wbrew konwencji, why do it the usual way, is there a simpler or odd way, before choosing a framework, stack or architecture."
 metadata:
   priority: "2"
-  tags: "#thinking #decisions #design"
+  tags: "#thinking #decisions #design #domain-thinking"
   requires: "skill:decide"
 ---
 

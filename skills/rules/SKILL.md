@@ -3,7 +3,7 @@ name: rules
 description: His standing rules for every task - never delete, force-push, push unfinished work or open PRs unasked, spawn agents readily, spend money, leak identity or secrets, claim without proof; always trash instead of rm, say how sure you are, read the docs before guessing, ask only when it changes the work, free and local first. Applies to every task.
 metadata:
   priority: "0"
-  tags: "#safety #files #trash #versions #git #identity #privacy #publishing #agents #delegation #workflow #thirdparties #cost #money #selfhost #dependencies #epistemic #calibration #confidence #honesty #numbers #research #clarification #questions #communication #docs #manpages #stubborn #github #commits #dev"
+  tags: "#safety #files #trash #versions #git #identity #privacy #publishing #agents #delegation #workflow #thirdparties #cost #money #selfhost #dependencies #epistemic #calibration #confidence #honesty #numbers #research #clarification #questions #communication #docs #manpages #stubborn #github #commits #dev #domain-meta"
   requires: "?cmd:trash|gio|trash-put ?file:~/.local/share/versions cmd:git ?cmd:man ?cmd:info ?cmd:gh"
 ---
 

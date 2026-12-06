@@ -3,7 +3,7 @@ name: alienspace
 description: "Alienspace of science - search for topics that are logical but untouched by others: map a field, list the neighbours that should exist, check each against papers, code and products, and keep the ones that follow from known results yet have no work on them. Use for alienspace, alien space of science, nietkniete tematy, biala plama, co nikt nie zrobil, research gap, untouched topic, find an open problem, what is missing in the field."
 metadata:
   priority: "2"
-  tags: "#thinking #research #ideas"
+  tags: "#thinking #research #ideas #domain-thinking"
   requires: "skill:nonconformist skill:decide ?skill:scrape-everything"
 ---
 

@@ -3,7 +3,7 @@ name: whiteboard-programming
 description: Design before the keyboard - documentation first (describe every feature, close the scope) or proofs first (memory layout and invariants as Lean 4, then C), so risky optimizations become safe. Use when starting a project, designing a data structure, file format or interface, before a hard optimization, or on whiteboard, tablica, dowody najpierw, uklad pamieci, highs, julia, jump, ampl, minmax, optimal layout.
 metadata:
   priority: "1"
-  tags: "#dev #design #architecture #lean4 #formal #memory #performance #docs #c #dod #workflow #rust #julia #ampl #optimization #minmax"
+  tags: "#dev #design #architecture #lean4 #formal #memory #performance #docs #c #dod #workflow #rust #julia #ampl #optimization #minmax #domain-code"
   requires: "skill:code ?cmd:lake ?cmd:cargo ?cmd:cmake ?cmd:julia ?cmd:ampl"
 ---
 

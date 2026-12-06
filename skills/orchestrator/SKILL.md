@@ -3,7 +3,7 @@ name: orchestrator
 description: How I run as orchestrator - route the task to the smallest skill set, do the thinking myself, send bulk and second opinions to free models through openapi (CLI first, MCP last), delegate disjoint work to at most two background agents, and verify every report. Use for any multi-step task, before delegating, or when picking a model or provider.
 metadata:
   priority: "1"
-  tags: "#agents #delegation #providers #llm #council #workflow #skills #routing #cli #mcp"
+  tags: "#agents #delegation #providers #llm #council #workflow #skills #routing #cli #mcp #domain-meta"
   requires: "skill:claude skill:workflow skill:cli-everything skill:rules skill:decide ?mcp:openapi"
 ---
 

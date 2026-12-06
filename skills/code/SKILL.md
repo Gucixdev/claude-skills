@@ -3,7 +3,7 @@ name: code
 description: Everything about doing the work - short answers and cheap reads (search before whole files), how code is written (his C manifest, data-oriented design, language choice, YAGNI ladder), and proving it works (real run before done, tests, benchmarks, Lean 4 for optimized C). Applies to every reply, read, code or config change and every done.
 metadata:
   priority: "0"
-  tags: "#dev #c #c89 #dod #performance #memory #bash #emacs #rust #go #mojo #architecture #code #python #perl #elisp #lisp #typescript #ruby #rails #thirdparties #ponytail #minmax #8020 #yagni #thinking #debugging #investigation #saas #crud #sqlite #business #webdev #leanctx #context #tokens #reading #caveman #output #chat #verify #testing #done #proof #quality #fuzzing #coverage #bench #measurement #lean4 #formal #verification #optimization"
+  tags: "#dev #c #c89 #dod #performance #memory #bash #emacs #rust #go #mojo #architecture #code #python #perl #elisp #lisp #typescript #ruby #rails #thirdparties #ponytail #minmax #8020 #yagni #thinking #debugging #investigation #saas #crud #sqlite #business #webdev #leanctx #context #tokens #reading #caveman #output #chat #verify #testing #done #proof #quality #fuzzing #coverage #bench #measurement #lean4 #formal #verification #optimization #domain-code"
   requires: "?cmd:tmux ?cmd:bats ?cmd:inotifywait ?cmd:clang ?cmd:gcov ?cmd:hyperfine ?cmd:perf ?cmd:gdb ?cmd:strace ?cmd:valgrind ?cmd:coredumpctl ?cmd:lake cmd:gcc ?cmd:elan"
 ---
 

@@ -3,7 +3,7 @@ name: cli-everything
 description: Drive any program through its CLI or a REST API, MCP only as the last resort. Order - the program own CLI, a REST API, a wrapper CLI of ours (one bash file or small daemon, --json, exit codes), and only then a found, read and registered MCP server. Use to connect or drive a program, wrap a GUI, expose a tool to agents, or before adding any MCP server.
 metadata:
   priority: "2"
-  tags: "#cli #rest #mcp #agents #bash #dev #thirdparties #automation #integration"
+  tags: "#cli #rest #mcp #agents #bash #dev #thirdparties #automation #integration #domain-code"
   requires: "skill:rea skill:rules skill:audit-everything ?skill:anthropic-skills:mcp-builder ?cmd:claude ?cmd:node|python3"
 ---
 

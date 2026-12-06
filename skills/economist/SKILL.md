@@ -3,7 +3,7 @@ name: economist
 description: "Design and reason about economies - game economies, marketplaces, platform and open-source ecosystems, pricing - and read markets and the stock exchange (order books, risk, base rates). Use for economist, ekonomia, gielda, rynek, in-game economy, sinks and faucets, marketplace, pricing, incentives, ecosystem, trading strategy."
 metadata:
   priority: "2"
-  tags: "#thinking #business #economy #gamedev"
+  tags: "#thinking #business #economy #gamedev #domain-business"
   requires: "skill:decide cmd:python3"
 ---
 

@@ -3,7 +3,7 @@ name: skillmaxxing
 description: "Pull as much usable expertise as physically fits out of any field, craft or skill and build it into a skill - the order experts work in, the standards that bind them, decision rules with numbers, the failure catalogue, the things the requester does not know to ask about - from primary sources and incident records, compressed into digest plus parts plus scripts, then measured with evals and grown until more text stops helping. Also audits his existing skills against that rubric. Use for skillmaxxing, wymaksuj skill, wyciagnij ekspertyze, jak to robia fachowcy, ulepsz skilla, audyt skilli, expert playbook, czego nie wiem ze nie wiem."
 metadata:
   priority: "2"
-  tags: "#meta #skills #quality #research #thinking #decisions #measurement"
+  tags: "#meta #skills #quality #research #thinking #decisions #measurement #domain-meta"
   requires: "skill:skill-everything skill:rules ?skill:alienspace ?skill:orchestrator ?cmd:jq cmd:bash cmd:awk"
   upstream: "his request 2026-12-06; methods cited in references (cognitive task analysis, checklists, editing ladder)"
 ---

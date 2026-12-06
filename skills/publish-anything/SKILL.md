@@ -3,7 +3,7 @@ name: publish-anything
 description: Make anything safe and clean to put on GitHub or anywhere public - secrets scan, identity and machine paths out of files, comments and commits ($USER, $HOME), READMEs that read like a person wrote them. Runs scripts/publish-check. Use before every push of a public repo, release, paste, demo or post, and on publish, public, secrets, slop, hejt.
 metadata:
   priority: "1"
-  tags: "#publish #secrets #privacy #comments #github #release #security #quality"
+  tags: "#publish #secrets #privacy #comments #github #release #security #quality #domain-publishing"
   requires: "skill:rules skill:conventions cmd:git cmd:grep ?cmd:gitleaks"
 ---
 

@@ -3,7 +3,7 @@ name: scrape-everything
 description: Get data out of anything - the ladder from official API, hidden JSON API, feeds and sitemaps, static HTML down to a headless browser and OCR; politeness (robots.txt, rate limits, caching); raw responses kept next to parsed TSV or JSONL; the scraper is the product. Use for any task pulling data from websites, APIs, apps or documents.
 metadata:
   priority: "2"
-  tags: "#thirdparties #scraping #web #data #api #automation #dev"
+  tags: "#thirdparties #scraping #web #data #api #automation #dev #domain-thinking"
   requires: "skill:rea skill:rules cmd:curl ?cmd:jq|python3 ?cmd:xmllint ?cmd:pdftotext ?cmd:tesseract ?mcp:firefox-devtools"
 ---
 

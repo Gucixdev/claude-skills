@@ -3,7 +3,7 @@ name: languages
 description: "Write and check code in any of his languages so it meets the standard of that language and runs everywhere - strict C89, C++ with every abstraction, Rust with no unsafe in his crates, Python, Bash and POSIX sh, Go, Perl, TypeScript, Elisp, Lean 4 - which language for which job, the standard and the strict check per language, the portability traps the compilers do not report, and a script that runs the checks. Use for any .c .h .cpp .hpp .rs .py .sh file, jaki jezyk, zgodne ze standardem, dziala wszedzie, przenosnosc, portability, c89, unsafe, clippy, shellcheck, sanitizer, strict build, posix."
 metadata:
   priority: "1"
-  tags: "#dev #c #c89 #cpp #rust #python #bash #sh #go #perl #typescript #elisp #standards #portability #quality #lint #unsafe"
+  tags: "#dev #c #c89 #cpp #rust #python #bash #sh #go #perl #typescript #elisp #standards #portability #quality #lint #unsafe #domain-code"
   requires: "skill:code skill:rules ?skill:godot ?cmd:gcc|clang ?cmd:g++|clang++ ?cmd:rustc ?cmd:cargo ?cmd:shellcheck cmd:bash cmd:grep"
   upstream: "merges the cpp skill and the language sections of code (languages); standards cited in references/standards.md"
 ---

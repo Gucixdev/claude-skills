@@ -3,7 +3,7 @@ name: godot
 description: Godot and Blender work - his conventions (one-node self-contained addons, built-in nodes over plugins, no ez names, Emacs as editor), driving his live Godot editor and Blender over MCP, the Blender to Godot pipeline, safety rules paid for with crashes. Use for ~/dev/godot, GDScript, scenes, assets or Blender.
 metadata:
   priority: "2"
-  tags: "#godot #gdscript #blender #gamedev #mcp #dev"
+  tags: "#godot #gdscript #blender #gamedev #mcp #dev #domain-code"
   requires: "?cmd:godot ?cmd:blender ?mcp:godot ?mcp:blender"
 ---
 

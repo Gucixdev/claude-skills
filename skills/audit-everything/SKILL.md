@@ -3,7 +3,7 @@ name: audit-everything
 description: Audit anything - run what can be run (two compilers and sanitizers, shellcheck, tests as shipped), scan secrets in the tree and in history, dependencies and licenses, a system against Cyber Essentials, public claims as a recruiter reads them; first pass is scripts/repo-audit, the report has findings only, ordered high, medium, low. Use for an audit, a review, a check of a repo or system, is this ready, przeglad, audyt, czy to jest gotowe.
 metadata:
   priority: "2"
-  tags: "#thirdparties #audit #review #security #quality #dev"
+  tags: "#thirdparties #audit #review #security #quality #dev #domain-code"
   requires: "skill:code skill:languages ?cmd:shellcheck ?cmd:gcc|clang ?cmd:lynis cmd:bash cmd:grep"
   upstream: "DietrichGebert/ponytail@16352ac JuliusBrussee/caveman@81958ad"
 ---

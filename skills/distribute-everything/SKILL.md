@@ -3,7 +3,7 @@ name: distribute-everything
 description: Get a project from works on my machine to someone else runs it - the pipeline test, debug, bench, doc, pack, ship, the per-project entry scripts (run, test, check, bench), the definition of shipped. Use when a project nears it works, on release, package, publish, sell or show, or when setting up a new project scripts.
 metadata:
   priority: "2"
-  tags: "#thirdparties #distribute #release #workflow #dev"
+  tags: "#thirdparties #distribute #release #workflow #dev #domain-publishing"
   requires: "skill:code skill:conventions skill:ship-anything ?skill:ui"
 ---
 

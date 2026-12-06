@@ -3,7 +3,7 @@ name: conventions
 description: The conventions every repo and piece of text follows - Conventional Commits and attribution, git and GitHub rules (push only when told, no history rewriting, identity scan), README and per-folder README shape, how docs are worded, man pages and changelogs, e-mail. Use for every commit, push, PR, README, doc, comment or e-mail.
 metadata:
   priority: "1"
-  tags: "#conventions #commits #readme #docs #email #git #writing #dev"
+  tags: "#conventions #commits #readme #docs #email #git #writing #dev #domain-publishing"
   requires: ""
 ---
 

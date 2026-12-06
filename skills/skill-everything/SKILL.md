@@ -3,7 +3,7 @@ name: skill-everything
 description: Create, merge, split and maintain skills - the header standard (priority, hashtags, typed requires), turning session lessons and his corrections into skills, where a lesson belongs (skill, memory, CLAUDE.md), bin/skills check/index/install. Use when writing or editing any SKILL.md, at the end of a session with lessons worth keeping, or on skill.
 metadata:
   priority: "1"
-  tags: "#thirdparties #meta #skills #memory"
+  tags: "#thirdparties #meta #skills #memory #domain-meta"
   requires: "skill:rules cmd:bash cmd:awk"
 ---
 
@@ -42,6 +42,21 @@ metadata:
   `node` (npm package), `mcp` (a configured MCP server), `env` (a set variable; the value is never printed), `file`,
   `font` (fc-list), `el` (an Emacs library).
 - `upstream`: where a technique came from and which commit was read, so it can be re-checked later.
+
+## Fields (domains)
+
+Every skill carries one `#domain-NAME` tag, so the pile stays sorted by what it is for:
+
+| domain | holds | examples |
+|---|---|---|
+| `code` | writing, checking, proving and driving software and hardware | code, languages, bash-everything, audit-everything, ml-engineer |
+| `business` | where money comes from, markets, ideas judged as ventures | ecommerce, economist, founder, paying-demand, day-trader |
+| `publishing` | text, licences, release, announcing, selling it to others | publish-anything, announce-anything, which-license, ship-anything, conventions |
+| `thinking` | deciding, researching, challenging a plan | decide, nonconformist, alienspace, teardown, ask-older-brother |
+| `meta` | the rules, the workflow, the skills themselves | rules, workflow, orchestrator, skill-everything, skillmaxxing |
+
+A new skill gets its domain at creation (`bin/skills-domains` lists the fields and exits 1 for a skill with none). A skill
+that fits two fields takes the one of its main job; the other goes in its ordinary tags.
 
 ## bin/skills
 

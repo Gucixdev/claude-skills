@@ -3,7 +3,7 @@ name: founder
 description: "Judge an idea, product or project like a panel of four founders - Gabe Newell, Linus Torvalds, Elon Musk, Steve Jobs - each asking the questions from their public way of working; ends in kill criteria, the cheapest experiment and a verdict. Use for founder, panel, jurorzy, czy to ma sens, ocena pomyslu, pitch, validate an idea, should I build this."
 metadata:
   priority: "2"
-  tags: "#thinking #business #decisions #review"
+  tags: "#thinking #business #decisions #review #domain-business"
   requires: "skill:decide"
 ---
 

@@ -3,7 +3,7 @@ name: hardware-anything
 description: Design physical or silicon things and prove them in a simulator or measurement first - parts in OpenSCAD, FreeCAD, Blender; PCBs in KiCad (ERC, DRC, Gerbers, SPICE); RISC-V style CPUs (C model, RTL, lockstep, formal). Use for CAD, SCAD, STL, STEP, enclosure, wymiary, PCB, KiCad, schemat, SPICE, RISC-V, procesor, Verilog, FPGA.
 metadata:
   priority: "2"
-  tags: "#hardware #cad #pcb #cpu #riscv #kicad #openscad #blender #spice #verilog #simulation #measurement #dev"
+  tags: "#hardware #cad #pcb #cpu #riscv #kicad #openscad #blender #spice #verilog #simulation #measurement #dev #domain-code"
   requires: "skill:rules skill:code ?skill:whiteboard-programming ?skill:rea ?skill:godot ?cmd:openscad ?cmd:kicad-cli ?cmd:ngspice ?cmd:clang ?cmd:ld.lld ?cmd:qemu-system-riscv32 ?cmd:freecadcmd ?cmd:verilator ?cmd:iverilog ?cmd:yosys"
 ---
 

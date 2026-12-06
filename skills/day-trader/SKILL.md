@@ -3,7 +3,7 @@ name: day-trader
 description: "Day trading and short-term trading done with discipline - risk per trade and position size first, a written plan with entry, stop and target, expectancy and R-multiples, a trade journal, paper trading and honest backtests before money, the market mechanics that bite (spread, slippage, fees, liquidity, halts). Not advice and no price prediction. Use for day trader, daytrading, intraday, scalping, swing, strategia gieldowa, plan transakcji, backtest, paper trading, dziennik transakcji."
 metadata:
   priority: "3"
-  tags: "#business #economy #thinking #measurement"
+  tags: "#business #economy #thinking #measurement #domain-business"
   requires: "skill:economist skill:rules ?cmd:python3 ?py:pandas"
 ---
 

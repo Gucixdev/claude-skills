@@ -3,7 +3,7 @@ name: announce-anything
 description: Posts about his GitHub projects on Reddit, Hacker News, Lobsters, dev.to, Mastodon. Checks each public repo for blunders first (secrets, identity, machine paths, no README or licence, generated-sounding text), drafts the post per place, never posts by itself. Use for announce, promote, Show HN, reddit, hackernews, ogloszenie, promocja repo.
 metadata:
   priority: "2"
-  tags: "#publish #social #reddit #hackernews #github #release #security #privacy #marketing"
+  tags: "#publish #social #reddit #hackernews #github #release #security #privacy #marketing #domain-publishing"
   requires: "skill:publish-anything skill:ship-anything skill:rules cmd:gh cmd:git cmd:curl"
 ---
 

@@ -3,7 +3,7 @@ name: decide
 description: Choose between solutions the way he would - his techniques as a fixed ladder, reversible choices made at once, careful ones (outward, destructive, costly, taste) written to questions.md with a recommendation while work continues. Use when more than one reasonable shape exists, before a naming or architecture choice, or when about to ask him something.
 metadata:
   priority: "2"
-  tags: "#decisions #design #workflow #questions #thinking"
+  tags: "#decisions #design #workflow #questions #thinking #domain-thinking"
   requires: "skill:rules skill:workflow"
 ---
 

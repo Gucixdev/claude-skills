@@ -3,7 +3,7 @@ name: ask-older-brother
 description: Hand a hard question to a stronger Claude model (Fable) as a fresh subagent with a self-contained brief, and bring back a recommendation. Use when stuck after two failed attempts, for a risky design, a proof, a hard bug, or when he says older brother, starszy brat, zapytaj fable.
 metadata:
   priority: "2"
-  tags: "#agents #delegation #models #decisions #review #thinking"
+  tags: "#agents #delegation #models #decisions #review #thinking #domain-thinking"
   requires: "skill:orchestrator skill:decide ?cmd:claude"
 ---
 

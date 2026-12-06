@@ -3,7 +3,7 @@ name: unslop-anything
 description: "Strip the marks of generated filler from anything written - prose in English and Polish, chat replies, README and docs, code comments and names, commit messages and PR text, UI strings, errors, mail and posts - without changing the meaning, the facts or the behaviour. Audit first, fix second, with a scanner (scripts/unslop-check) and the way professional editors work. Use for unslop, odslop, brzmi jak AI, brzmi jak wygenerowane, wygladz tekst, usun watę, ludzki ton, wyczysc komentarze, przepisz zeby nie brzmialo jak chatgpt, humanize, remove AI slop."
 metadata:
   priority: "2"
-  tags: "#writing #quality #docs #publish #dev #unslop #text #code #commits"
+  tags: "#writing #quality #docs #publish #dev #unslop #text #code #commits #domain-publishing"
   requires: "skill:rules skill:conventions ?skill:publish-anything ?skill:cleandocs ?skill:announce-anything cmd:bash cmd:grep cmd:awk ?cmd:git"
   upstream: "technique from public unslop skills (stop-slop is MIT; none copied); the editing ladder is the trade's own"
 ---

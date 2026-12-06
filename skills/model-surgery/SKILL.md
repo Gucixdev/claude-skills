@@ -3,7 +3,7 @@ name: model-surgery
 description: Recipes for model weights - raw safetensors/GGUF, quantizing (K-quants, imatrix, 4 GB VRAM), merging (SLERP, TIES, DARE), pruning, LoRA/QLoRA, distillation, BitNet, steering vectors, vocab transplant. Always ends in a before/after check. Use for quantize, merge, prune, finetune, LoRA, distill, GGUF, safetensors, surowe wagi, obwody.
 metadata:
   priority: "2"
-  tags: "#models #quantization #merge #prune #finetune #distill #bitnet #agents #circuits #weights #gguf #safetensors #llm"
+  tags: "#models #quantization #merge #prune #finetune #distill #bitnet #agents #circuits #weights #gguf #safetensors #llm #domain-code"
   requires: "skill:code skill:rules cmd:python3 ?cmd:cmake"
 ---
 

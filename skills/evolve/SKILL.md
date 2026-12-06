@@ -3,7 +3,7 @@ name: evolve
 description: Tools, scripts and templates improve every time they are used - a failure is fixed at once when small (one file, 15 changed lines or fewer) or filed in issues.md with a repro and a seen count, a failure seen twice gets the check that would have caught it, a better way found while working goes into the template or the tool with a number in the commit. Includes scripts/evolve (issue, list, done, small). Use after a script or tool misbehaves, after finding a better way than the one in a template, when a step is repeated, on issues.md, znowu to samo, popraw narzedzie, ulepsz template, to sie psuje.
 metadata:
   priority: "2"
-  tags: "#automation #scripts #templates #workflow #quality #dev #maintenance #postmortem"
+  tags: "#automation #scripts #templates #workflow #quality #dev #maintenance #postmortem #domain-code"
   requires: "skill:automate-everything skill:rules ?skill:karpathy cmd:bash cmd:awk ?cmd:git"
   upstream: "his rule 2026-11-15; blameless postmortem practice (Google SRE book, chapter 15)"
 ---

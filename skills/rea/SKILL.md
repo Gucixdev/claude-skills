@@ -3,7 +3,7 @@ name: rea
 description: Reverse engineer anything - how a program, file format, protocol, API, GUI, board or game asset works (black box, static, dynamic) and how it feels (look, motion, game feel, sound as numbers); findings go into a spec before any rewrite. Targets in references/. Use for how does X work, make it feel like X, interoperability, undocumented formats.
 metadata:
   priority: "2"
-  tags: "#thirdparties #reverse-engineering #binaries #formats #protocols #hardware #security #ui #gamedev #leanctx #context #tokens #dev"
+  tags: "#thirdparties #reverse-engineering #binaries #formats #protocols #hardware #security #ui #gamedev #leanctx #context #tokens #dev #domain-code"
   requires: "skill:rules ?cmd:strace ?cmd:gdb ?cmd:objdump|llvm-objdump ?cmd:xxd ?cmd:ghidra ?cmd:imhex ?mcp:ghidra ?cmd:ffmpeg ?cmd:magick|convert"
 ---
 

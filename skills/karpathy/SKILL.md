@@ -4,7 +4,7 @@ description: The first standard, read before any other skill - four rules agains
 license: MIT
 metadata:
   priority: "0"
-  tags: "#dev #workflow #quality #code #thirdparties"
+  tags: "#dev #workflow #quality #code #thirdparties #domain-code"
   requires: "?cmd:jq"
   upstream: "multica-ai/andrej-karpathy-skills@2c606141936f1eeef17fa3043a72095b4765b9c2"
 ---

@@ -3,7 +3,7 @@ name: which-license
 description: Pick a licence for his code and judge the licence of code he wants to reuse - MIT by default for maximum integration, 0BSD/Unlicense or MIT-or-public-domain for stb-style headers, Apache-2.0 only for the patent grant, GPL kept out of the tree (technique-only inspiration is fine, copying is not). Use for LICENSE, SPDX, copyright, can I copy this code, fork, dwl/GPL, MIT, Apache, pizzaware.
 metadata:
   priority: "2"
-  tags: "#license #legal #publish #thirdparties #dev"
+  tags: "#license #legal #publish #thirdparties #dev #domain-publishing"
   requires: "skill:publish-anything skill:rules ?cmd:reuse"
 ---
 

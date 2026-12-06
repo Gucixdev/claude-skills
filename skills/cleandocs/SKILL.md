@@ -3,7 +3,7 @@ name: cleandocs
 description: "Clean up the documentation of a repo or folder - find what is stale, duplicated, wrong, personal or generated-sounding, check every command and link against the code, keep one README per folder in sync, move notes out and retired files to the trash instead of deleting. Use for cleandocs, clean the docs, uporzadkuj dokumentacje, docs are out of date, before publishing a repo, after a big rename or move."
 metadata:
   priority: "2"
-  tags: "#docs #quality #publish #dev"
+  tags: "#docs #quality #publish #dev #domain-publishing"
   requires: "skill:conventions skill:publish-anything skill:rules ?cmd:rg ?cmd:shellcheck"
 ---
 

@@ -3,7 +3,7 @@ name: ship-anything
 description: Release and package for others - smallest shippable version, release checklist (tests, identity scan, semver, changelog, tag, gh release, clean-machine check), rollback, where to publish (GitHub, AUR, Flathub, Steam), static binaries, tarballs with SHA256SUMS, AUR/Flatpak/AppImage/deb. Use for release, publish, ship, sell, show, pack, or when a project reaches it works.
 metadata:
   priority: "2"
-  tags: "#ship #release #publishing #business #dev #pack #build #linux"
+  tags: "#ship #release #publishing #business #dev #pack #build #linux #domain-publishing"
   requires: "skill:rules skill:conventions ?cmd:gh skill:code skill:code ?cmd:podman|docker ?cmd:flatpak-builder ?cmd:makepkg"
 ---
 

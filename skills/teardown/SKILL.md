@@ -3,7 +3,7 @@ name: teardown
 description: "Take a product, app, site, repo or tool apart to learn how it is built, what it costs, how it earns and what is worth keeping - structure map, numbers, business model, a steal / avoid / gap verdict - and write it as one report before any rewrite. Use for teardown, rozbierz to, rozbior, how is X built, what is inside X, competitor analysis, analiza konkurencji, before cloning or vibemixing a program."
 metadata:
   priority: "2"
-  tags: "#thirdparties #research #design #dev #business"
+  tags: "#thirdparties #research #design #dev #business #domain-thinking"
   requires: "skill:rea skill:which-license ?cmd:rg ?cmd:tokei|cloc ?cmd:jq"
 ---
 

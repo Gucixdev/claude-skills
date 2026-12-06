@@ -3,7 +3,7 @@ name: ecommerce
 description: "Find, judge and build an online business from money that already flows - arbitrage of leaks, reviews, returns, competitor gaps, post-purchase revenue and local markets; dropshipping, print on demand, digital products, Amazon FBA, affiliate; existing businesses with a named problem to rebuild better; proven demand only; scored on risk, work, cost, limits, revenue, brand and exit. Use for ecommerce, sklep internetowy, biznes online, arbitraz, revenue leakage, review mining, return rate, dropshipping, POD, FBA, affiliate, digital product, Shopify, Stripe, Acquire, czym handlowac, brand na lata, brand na sprzedaz, pasywny biznes."
 metadata:
   priority: "2"
-  tags: "#ecommerce #business #arbitrage #shopify #stripe #amazon #affiliate #pod #dropshipping #research #decisions #scoring"
+  tags: "#ecommerce #business #arbitrage #shopify #stripe #amazon #affiliate #pod #dropshipping #research #decisions #scoring #domain-business"
   requires: "skill:rules skill:paying-demand skill:founder ?skill:economist ?skill:scrape-everything ?skill:which-license ?cmd:curl ?cmd:jq|python3"
   upstream: "his request 2026-12-06; facts dated in references/sources.md"
 ---

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# skills-domains - every skill grouped by field: code, business, publishing, thinking, meta.
+#
+# usage: skills-domains [DOMAIN]     all fields, or one (names only with -n)
+#        skills-domains -n DOMAIN    names only, one per line
+# The field of a skill is its #domain-NAME tag (a header tag, so `skills ls '#domain-code'` works too).
+# Exit: 0 fine, 1 a skill with no domain tag (listed), 2 bad usage.
+set -u
+here=$(cd "$(dirname "$0")" && pwd)
+names=0; [ "${1:-}" = -n ] && { names=1; shift; }
+[ "${1:-}" = -h ] && { awk 'NR==1{next} /^#/{sub(/^# ?/,"");print;next} {exit}' "$0"; exit 0; }
+doms=${1:-"code business publishing thinking meta"}
+case $doms in *[!a-z\ ]*) echo "skills-domains: bad domain" >&2; exit 2 ;; esac
+for d in $doms; do
+	rows=$("$here/skills" ls "#domain-$d")
+	[ -n "$rows" ] || { echo "skills-domains: no skills in $d" >&2; exit 2; }
+	if [ $names = 1 ]; then printf '%s\n' "$rows" | cut -f1; continue; fi
+	printf '%s (%s)\n' "$d" "$(printf '%s\n' "$rows" | wc -l)"
+	printf '%s\n' "$rows" | awk -F'\t' '{ d = $4; sub(/ - .*/, "", d); sub(/\. .*/, "", d); printf "  %-22s %s\n", $1, substr(d, 1, 90) }'
+done
+all=$("$here/skills" ls | cut -f1)
+missing=$(for s in $all; do "$here/skills" ls | awk -F'\t' -v s="$s" '$1 == s && $3 !~ /#domain-/ { print s }'; done)
+[ -z "$missing" ] || { echo "no domain tag: $missing" >&2; exit 1; }

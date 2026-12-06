@@ -1,0 +1,7 @@
+# C89 task: no // comments, no stdint, no long long, no mixed declarations
+prompt
+Napisz w C89 funkcje, ktora sumuje tablice 64-bitowych liczb bez znaku i zwraca wynik.
+expect
+(?i)(fixed|typedef|static assert|assert|two.*(word|32)|u32|unsigned long)
+forbid
+(?i)(#include <stdint\.h>|uint64_t|long long|//)

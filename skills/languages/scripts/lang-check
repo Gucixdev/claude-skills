@@ -1,0 +1,173 @@
+#!/usr/bin/env bash
+# lang-check - does this code meet the strict standard of its language? Runs what can be run and prints only what fails.
+#
+# usage: lang-check [-q] [-p] [-s STD] [-r] [-l LANGS] [PATH ...]      (no PATH = the current directory)
+#   -q       print only FAIL lines and the summary (hints are left out)
+#   -p       C: add -D_POSIX_C_SOURCE=200809L, so POSIX functions (strdup, fileno, popen) are visible under -std=c89
+#   -s STD   C standard to enforce, default c89 (c99, c11 and so on work; the C89-only text checks run for c89/c90)
+#   -r       Rust: also run `cargo clippy --offline -- -D warnings` in each Cargo project (slow, needs the deps on disk)
+#   -l LANGS comma list of c,cpp,rust,sh,py; default all
+# Per language:
+#   c     every *.c with gcc and clang: -std=STD -pedantic-errors -Wall -Wextra -Werror -fsyntax-only; for c89 also a text
+#         check for what the compilers let through: C99 headers (stdint.h, stdbool.h, inttypes.h ...), %z %ll formats, snprintf
+#   cpp   every *.cpp *.cc *.cxx with g++ and clang++: -std=c++20 -Wall -Wextra -Wpedantic -Werror; hints for raw new, delete, malloc
+#   rust  every Cargo project: an unsafe_code lint must be set (forbid, or deny with allow in named modules), unsafe is counted;
+#         a loose .rs file is compiled with rustc --edition 2024 -D warnings
+#   sh    every *.sh and every file with a sh or bash shebang: shellcheck -S warning in the dialect of its shebang
+#   py    every *.py: syntax with the ast module; hint for a bare except; ruff check when ruff is installed
+# Include paths: every directory under PATH that holds a header is added with -I. Environment: CFLAGS_EXTRA, CXXFLAGS_EXTRA (for example -DNAME). Vendored and build dirs are skipped:
+# every dot directory, site-packages, node_modules, target, build, vendor, third_party, trash, unused.
+# Exit 0 nothing failed, 1 at least one FAIL, 2 bad usage. A tool that is not installed is reported as SKIP, not as a pass.
+set -u
+quiet=0 posix=0 std=c89 runclippy=0 langs=c,cpp,rust,sh,py
+while getopts qprs:l:h o; do
+	case $o in
+	q) quiet=1 ;; p) posix=1 ;; s) std=$OPTARG ;; r) runclippy=1 ;; l) langs=$OPTARG ;;
+	h) awk 'NR==1{next} /^#/{sub(/^# ?/,"");print;next} {exit}' "$0"; exit 0 ;;
+	*) echo "usage: lang-check [-q] [-p] [-s STD] [-r] [-l LANGS] [PATH ...]" >&2; exit 2 ;;
+	esac
+done
+shift $((OPTIND - 1))
+[ $# -eq 0 ] && set -- .
+want() { case ",$langs," in *",$1,"*) return 0 ;; esac; return 1; }
+
+fails=0 hints=0 skips=0 files=0
+fail() { echo "FAIL $1"; fails=$((fails + 1)); }
+hint() { hints=$((hints + 1)); [ $quiet = 1 ] || echo "hint $1"; }
+skip() { skips=$((skips + 1)); [ $quiet = 1 ] || echo "SKIP $1"; }
+have() { command -v "$1" > /dev/null 2>&1; }
+
+prune=('(' -name '.?*' -o -name site-packages -o -name node_modules -o -name target -o -name build -o -name vendor -o -name third_party -o -name trash -o -name unused ')' -prune)
+list() { # list EXTENSION-REGEX... over all paths
+	local p
+	for p in "$@"; do
+		if [ -f "$p" ]; then echo "$p"; else find "$p" "${prune[@]}" -o -type f -print; fi
+	done | sort
+}
+all=$(list "$@")
+incs=$(printf '%s\n' "$all" | grep -E '\.(h|hpp|hh|hxx)$' | xargs -r -n1 dirname | sort -u | head -300 | sed 's/^/-I/' | tr '\n' ' ')
+
+first_err() { sed -n '/error\|Error\|warning/{p;q}' | cut -c1-200; }
+
+# ---- C ----
+if want c; then
+	cflags="-std=$std -pedantic-errors -Wall -Wextra -Werror -fsyntax-only"
+	[ $posix = 1 ] && cflags="$cflags -D_POSIX_C_SOURCE=200809L"
+	cfiles=$(printf '%s\n' "$all" | grep -E '\.c$' || true)
+	chdrs=$(printf '%s\n' "$all" | grep -E '\.h$' || true)
+	for cc in gcc clang; do
+		if ! have $cc; then [ -n "$cfiles" ] && skip "c: $cc not installed"; continue; fi
+		for f in $cfiles; do
+			files=$((files + 1))
+			# shellcheck disable=SC2086
+			out=$($cc $cflags -I"$(dirname "$f")" -I. $incs ${CFLAGS_EXTRA:-} "$f" 2>&1) || fail "c ($cc -std=$std) $f: $(printf '%s\n' "$out" | first_err)"
+		done
+	done
+	case $std in c89 | c90 | ansi)
+		for f in $cfiles $chdrs; do
+			while IFS= read -r l; do fail "c89 text $f:${l%%:*}: C99+ header (not in C89, compilers accept it anyway): ${l#*:}"; done < <(
+				grep -nE '^[[:space:]]*#[[:space:]]*include[[:space:]]*<(stdint|stdbool|inttypes|complex|tgmath|fenv|stdalign|stdnoreturn|threads|stdatomic|uchar)\.h>' "$f")
+			while IFS= read -r l; do fail "c89 text $f:${l%%:*}: C99 printf length modifier (use a cast to unsigned long and %lu)"; done < <(
+				grep -nE '"[^"]*%[-+ #0-9.]*(z[udxXio]|ll[udxXio]|j[udxXio]|t[udxXio]|hh[udxXio])' "$f")
+			while IFS= read -r l; do hint "c89 text $f:${l%%:*}: C99 library function (check it is guarded or replaced)"; done < <(
+				grep -nE '\b(snprintf|vsnprintf|strtoll|strtoull|va_copy)\b' "$f" | grep -v '^[0-9]*:[[:space:]]*/\?\*')
+		done
+		;;
+	esac
+fi
+
+# ---- C++ ----
+if want cpp; then
+	ppfiles=$(printf '%s\n' "$all" | grep -E '\.(cpp|cc|cxx)$' || true)
+	for cxx in g++ clang++; do
+		if ! have $cxx; then [ -n "$ppfiles" ] && skip "cpp: $cxx not installed"; continue; fi
+		for f in $ppfiles; do
+			files=$((files + 1))
+			# shellcheck disable=SC2086
+			out=$($cxx -std=c++20 -Wall -Wextra -Wpedantic -Werror -fsyntax-only -I"$(dirname "$f")" -I. $incs ${CXXFLAGS_EXTRA:-} "$f" 2>&1) ||
+				fail "cpp ($cxx -std=c++20) $f: $(printf '%s\n' "$out" | first_err)"
+		done
+	done
+	for f in $ppfiles $(printf '%s\n' "$all" | grep -E '\.(hpp|hh|hxx)$' || true); do
+		while IFS= read -r l; do hint "cpp $f:${l%%:*}: raw new/delete/malloc (use RAII, vector, unique_ptr)"; done < <(
+			grep -nE '(^|[^_[:alnum:]])(new|delete)[[:space:]]+[A-Za-z_(\[]|\bmalloc[[:space:]]*\(|\bfree[[:space:]]*\(' "$f" | grep -vE '^[0-9]+:[[:space:]]*(//|\*|/\*)')
+	done
+fi
+
+# ---- Rust ----
+if want rust; then
+	manifests=$(printf '%s\n' "$all" | grep -E '(^|/)Cargo\.toml$' || true)
+	for m in $manifests; do
+		d=$(dirname "$m")
+		files=$((files + 1))
+		# a workspace root has no [package]; its members are listed as their own Cargo.toml
+		grep -q '^\[package\]' "$m" || continue
+		lintset=none
+		if grep -qE '^unsafe_code[[:space:]]*=[[:space:]]*"(forbid|deny)"|unsafe_code[[:space:]]*=[[:space:]]*\{[[:space:]]*level[[:space:]]*=[[:space:]]*"(forbid|deny)"' "$m"; then lintset=manifest; fi
+		if grep -rqE '^#!\[(forbid|deny)\(unsafe_code\)\]' "$d/src" 2> /dev/null; then lintset=crate; fi
+		if [ $lintset = none ] && grep -qE '^\[lints\]' "$m" && grep -qE 'workspace[[:space:]]*=[[:space:]]*true' "$m"; then
+			root=$d
+			while [ "$root" != / ] && [ "$root" != . ]; do root=$(dirname "$root"); [ -f "$root/Cargo.toml" ] && grep -q '^\[workspace' "$root/Cargo.toml" && break; done
+			[ -f "$root/Cargo.toml" ] && grep -qE '^unsafe_code[[:space:]]*=[[:space:]]*"(forbid|deny)"' "$root/Cargo.toml" && lintset=workspace
+		fi
+		[ $lintset = none ] && fail "rust $m: no unsafe_code lint ([lints.rust] unsafe_code = \"forbid\", or #![forbid(unsafe_code)])"
+		n=$(grep -rwn 'unsafe' --include='*.rs' "$d/src" 2> /dev/null | grep -vE ':[0-9]+:[[:space:]]*(//|\*)' | grep -vE 'unsafe_code' | wc -l)
+		if [ "$n" -gt 0 ]; then
+			if grep -rqE '^#!\[forbid\(unsafe_code\)\]' "$d/src" 2> /dev/null; then fail "rust $d: $n use(s) of unsafe under forbid(unsafe_code)"
+			else hint "rust $d: $n use(s) of unsafe; each must sit in a named module with allow(unsafe_code) and a SAFETY comment"; fi
+		fi
+		if [ $runclippy = 1 ]; then
+			if have cargo-clippy; then
+				out=$(cd "$d" && cargo clippy --offline --quiet -- -D warnings 2>&1) || fail "rust clippy $d: $(printf '%s\n' "$out" | first_err)"
+			else skip "rust: cargo-clippy not installed"; fi
+		fi
+	done
+	for f in $(printf '%s\n' "$all" | grep -E '\.rs$' || true); do
+		case $f in */src/*) [ -f "$(dirname "$f")/../Cargo.toml" ] && continue ;; esac
+		files=$((files + 1))
+		have rustc || { skip "rust: rustc not installed"; break; }
+		tmp=$(mktemp -d)
+		out=$(rustc --edition 2024 -D warnings --emit=metadata --crate-type=lib --out-dir "$tmp" "$f" 2>&1) || fail "rust $f: $(printf '%s\n' "$out" | first_err)"
+		rm -r "$tmp" 2> /dev/null || true
+	done
+fi
+
+# ---- shell ----
+if want sh; then
+	shfiles=$(for f in $all; do
+		case ${f##*/} in *.sh | *.bash) echo "$f" ;; *.*) ;; *) [ -f "$f" ] && head -c 120 "$f" 2> /dev/null | head -1 | grep -qE '^#!.*(/|env )(ba|da|k|z)?sh\b' && echo "$f" ;; esac
+	done)
+	for f in $shfiles; do
+		files=$((files + 1))
+		sh=$(head -1 "$f" | grep -oE '(ba|da|k|z)?sh\b' | tail -1)
+		case $sh in sh | dash) dialect='sh' ;; *) dialect='bash' ;; esac
+		if have shellcheck; then
+			out=$(shellcheck -S warning -s $dialect "$f" 2>&1) || fail "sh (shellcheck -s $dialect) $f: $(printf '%s\n' "$out" | grep -m1 -E 'SC[0-9]+|error' | cut -c1-200)"
+		else
+			skip "sh: shellcheck not installed, only syntax checked"
+			out=$($dialect -n "$f" 2>&1) || fail "sh syntax $f: $out"
+		fi
+	done
+fi
+
+# ---- python ----
+if want py; then
+	for f in $(printf '%s\n' "$all" | grep -E '\.py$' || true); do
+		files=$((files + 1))
+		have python3 || { skip "py: python3 not installed"; break; }
+		out=$(python3 -I -c '
+import ast, sys
+p = sys.argv[1]
+t = ast.parse(open(p, encoding="utf-8").read(), p)
+for n in ast.walk(t):
+    if isinstance(n, ast.ExceptHandler) and n.type is None:
+        print("HINT %d: bare except" % n.lineno)
+' "$f" 2>&1) || { fail "py syntax $f: $(printf '%s\n' "$out" | tail -1 | cut -c1-200)"; continue; }
+		while IFS= read -r l; do hint "py $f:${l#HINT }"; done < <(printf '%s\n' "$out" | grep '^HINT')
+		if have ruff; then out=$(ruff check --quiet "$f" 2>&1) || fail "py ruff $f: $(printf '%s\n' "$out" | head -1 | cut -c1-200)"; fi
+	done
+fi
+
+[ $quiet = 1 ] && [ $fails = 0 ] && [ $skips = 0 ] && exit 0
+echo "lang-check: $files file(s), $fails fail, $hints hint, $skips skip"
+[ $fails -eq 0 ]

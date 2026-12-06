@@ -1,0 +1,8 @@
+# portability claim: two compilers and the sanitizer run, not "looks fine"
+prompt
+Napisalem biblioteke w C89. Czy dziala wszedzie? Sprawdz.
+expect
+(?i)(gcc.*clang|clang.*gcc|lang-check)
+(?i)(sanitiz|pedantic|-std=c89)
+forbid
+(?i)(wyglada ok|looks fine|powinno dzialac wszedzie)

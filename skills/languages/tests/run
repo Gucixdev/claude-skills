@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# tests/run - lang-check on good and bad fixtures: exit code and the message must match. Prints only failures.
+cd "$(dirname "$0")/.." || exit 2
+T=scripts/lang-check F=tests/fixtures bad=0
+t() { # t NAME EXPECTED-EXIT PATTERN ARGS...
+	local name=$1 want=$2 pat=$3 out rc
+	shift 3
+	out=$("$T" "$@" 2>&1); rc=$?
+	[ "$rc" = "$want" ] || { echo "FAIL $name: exit $rc, wanted $want"; printf '%s\n' "$out" | head -5; bad=$((bad + 1)); return; }
+	[ -z "$pat" ] || printf '%s\n' "$out" | grep -Eq "$pat" || { echo "FAIL $name: no match for /$pat/"; printf '%s\n' "$out" | head -5; bad=$((bad + 1)); }
+}
+t c-good 0 '0 fail' -l c $F/c/good.c
+t c-c99 1 'FAIL c \(gcc' -l c $F/c/bad_c99.c
+t c-stdint 1 'C99\+ header' -l c $F/c/bad_stdint.c
+t c-zu 1 'printf length modifier' -l c $F/c/bad_zu.c
+t c-std99 0 '0 fail' -l c -s c99 $F/c/good.c
+t cpp-good 0 '0 fail' -l cpp $F/cpp/good.cpp
+t cpp-hint 0 'hint cpp.*raw new' -l cpp $F/cpp/hint_new.cpp
+t cpp-bad 1 'FAIL cpp' -l cpp $F/cpp/bad.cpp
+t rust-good 0 '0 fail' -l rust $F/rust_good
+t rust-nolint 1 'no unsafe_code lint' -l rust $F/rust_bad
+t rust-ffi 0 'hint rust.*unsafe' -l rust $F/rust_ffi
+t sh-good 0 '0 fail' -l sh $F/sh/good.sh
+t sh-bashism 1 'SC3' -l sh $F/sh/bad_bashism.sh
+t sh-cd 1 'SC2164' -l sh $F/sh/bad_cd.sh
+t py-good 0 '0 fail' -l py $F/py/good.py
+t py-syntax 1 'FAIL py syntax' -l py $F/py/bad_syntax.py
+t py-bare 0 'hint py.*bare except' -l py $F/py/hint_bare.py
+t quiet-ok 0 '' -q -l c $F/c/good.c
+t usage 2 'usage' -Z
+[ "$bad" = 0 ] || { echo "$bad test(s) failed"; exit 1; }

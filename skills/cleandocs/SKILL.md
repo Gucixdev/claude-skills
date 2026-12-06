@@ -4,7 +4,7 @@ description: "Clean up the documentation of a repo or folder - find what is stal
 metadata:
   priority: "2"
   tags: "#docs #quality #publish #dev #domain-publishing"
-  requires: "skill:conventions skill:publish-anything skill:rules ?cmd:rg ?cmd:shellcheck"
+  requires: "skill:conventions skill:publish-anything skill:rules cmd:bash ?cmd:rg ?cmd:shellcheck"
 ---
 
 # cleandocs
@@ -13,6 +13,11 @@ Docs are code that nobody compiles; this skill is the compiler. The wording rule
 public-facing scan is `publish-anything`; here is the pass that finds and fixes what drifted.
 
 ## Pass
+
+Start with `scripts/doc-check [DIR]`: it does steps 4 and 5 mechanically (broken relative links, anchors that match no
+heading, backticked paths that do not exist, folders with 3 or more source files and no README) and prints
+`KIND file:line text`, exit 1 on any finding. In a project README every `path` finding is a bug; in a skill many are
+example paths, so read them before fixing. It does not run commands or judge wording: steps 3 and 6 stay by hand.
 
 1. **Inventory.** `git ls-files '*.md' '*.txt' '*.rst'` plus every `--help` text and man page. Count them first
    (`wc -l`), then read by intent (`code (reading)`).

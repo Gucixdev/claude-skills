@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# tests/run - doc-check on a throwaway repo with one of each problem and one clean twin.
+cd "$(dirname "$0")/.." || exit 2
+D=$PWD/scripts/doc-check bad=0
+chk() { local n=$1; shift; "$@" > /dev/null 2>&1 || { echo "FAIL $n"; bad=$((bad + 1)); }; }
+w=$(mktemp -d) && cd "$w" && git init -q .
+mkdir -p docs src
+printf '# Title\n\n## Real Heading\n' > docs/guide.md
+printf '%s\n' '# Top' 'ok [guide](docs/guide.md) and [anchor](docs/guide.md#real-heading) and [self](#top)' \
+	'broken [x](docs/nope.md) and [bad anchor](docs/guide.md#missing-one) and [self](#nowhere)' \
+	'path `src/a.c` is fine, `src/gone.c` is not, and `src/*.c` is a glob' \
+	'external [u](https://example.org/x) is skipped' '```' '[in fence](nope.md) `fence/x.c`' '```' > README.md
+for i in 1 2 3; do echo "int a$i;" > "src/f$i.c"; done
+git add . > /dev/null
+out=$("$D" . 2>&1)
+chk link grep -q 'link README.md:3 docs/nope.md' <<< "$out"
+chk anchor-file grep -q 'anchor README.md:3 docs/guide.md#missing-one' <<< "$out"
+chk anchor-self grep -q 'anchor README.md:3 #nowhere' <<< "$out"
+chk path grep -q 'path README.md:4 `src/gone.c`' <<< "$out"
+chk readme-src grep -q 'readme src/ holds 3 source files' <<< "$out"
+chk ok-link test "$(grep -c 'docs/guide.md$' <<< "$out")" = 0
+chk ok-anchor test "$(grep -c 'real-heading' <<< "$out")" = 0
+chk ok-self test "$(grep -c '#top' <<< "$out")" = 0
+chk glob-skipped test "$(grep -c 'src/\*' <<< "$out")" = 0
+chk fence-skipped test "$(grep -c 'in fence\|fence/x' <<< "$out")" = 0
+chk external-skipped test "$(grep -c example.org <<< "$out")" = 0
+chk exit1 test "$("$D" . > /dev/null; echo $?)" = 1
+c=$(mktemp -d) && cd "$c" && git init -q . && printf '# T\n\n[a](#t)\n' > README.md && git add .
+chk clean-exit0 "$D" .
+chk clean-quiet test -z "$("$D" -q .)"
+chk usage test "$("$D" /no/such 2> /dev/null; echo $?)" = 2
+[ "$bad" = 0 ] || { echo "$bad test(s) failed"; exit 1; }

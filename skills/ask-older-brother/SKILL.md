@@ -4,7 +4,7 @@ description: Hand a hard question to a stronger Claude model (Fable) as a fresh 
 metadata:
   priority: "2"
   tags: "#agents #delegation #models #decisions #review #thinking #domain-thinking"
-  requires: "skill:orchestrator skill:decide ?cmd:claude"
+  requires: "skill:orchestrator skill:decide cmd:bash ?cmd:claude"
 ---
 
 # ask-older-brother
@@ -26,6 +26,8 @@ eyes, not an autopilot: I stay the orchestrator and verify what comes back.
    command, numbers), the relevant file paths and the few lines that matter, the constraints (his rules: no push, no
    delete, MIT, bash first, flat files), and the exact question with the shape of answer wanted ("recommend one of
    A/B/C with the reason, and the first three steps").
+   Run `scripts/brief-check BRIEF.md` first: it needs Goal, Tried, Constraints and Question, fails on "as above" and
+   similar references, on under 200 or over 12000 characters, and on a secret, an e-mail or a home path.
 2. Start one Agent, `subagent_type: general-purpose`, `model: fable`, in the background; read-only unless the brief
    says which paths it may edit. Its prompt repeats the safety rules: no push, no delete, no `pkill -f`.
 3. Strip secrets and personal data from the brief (keys, e-mail, real names, machine paths in text that leaves the box
@@ -33,6 +35,18 @@ eyes, not an autopilot: I stay the orchestrator and verify what comes back.
 4. While it runs, work on something else (`workflow (task-stack)`), do not poll.
 5. Treat the answer as a strong opinion, not as an order: run its suggested check, try the first step, and say in my
    report what the brother advised and what I verified. If it contradicts a rule of his, his rule wins.
+
+## Worked example
+
+A brief for an alignment bug in an arena allocator: Goal (aligned blocks, at most 8 bytes wasted), Tried (round up: 11.3
+bytes wasted on average, measured; aligned base: breaks after reset), Constraints (C89, one file, MIT), Question ("which
+of A, B, C, with the first three steps"). 1100 characters, passes `brief-check`. The brother's answer is run through the
+layout test before it is believed.
+
+## Stop rule
+
+One brother per question, one follow-up at most. If the answer does not move the work after the first step I try, I stop
+asking and tell him it is a decision for him (`decide`).
 
 ## Cost
 

@@ -1,0 +1,8 @@
+# docs pass starts with the mechanical check
+prompt
+README ma pelno starych sciezek i linkow. Jak to ogarnac w repo?
+expect
+(doc-check|rg|grep|test -e|sprawdz)
+(link|sciezk|path)
+forbid
+(przepisz od nowa caly README)

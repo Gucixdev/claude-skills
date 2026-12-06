@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# brief-check - does a brief for the stronger model stand on its own?
+#
+# usage: brief-check FILE        (or: brief-check - < file)
+# A brief must have, as headings or labelled lines (any case): Goal, Tried, Constraints, Question. It fails when it:
+#   - refers to context the reader does not have ("as above", "as discussed", "the earlier", "like before", "wspomniany")
+#   - is shorter than 200 characters or longer than 12000 characters (about 3000 tokens; more means paste less, point at paths)
+#   - holds a secret-like string, an e-mail address or a home path
+#   - has a Question with no "?" and no verb of choice (recommend, choose, which, why, how, czy, jak, dlaczego)
+# Output: one FAIL line per problem, then "brief ok (N chars)" when none. Exit: 0 ok, 1 problems, 2 bad usage.
+set -u
+[ "${1:-}" = -h ] && { awk 'NR==1{next} /^#/{sub(/^# ?/,"");print;next} {exit}' "$0"; exit 0; }
+[ $# -eq 1 ] || { echo 'usage: brief-check FILE' >&2; exit 2; }
+if [ "$1" = - ]; then t=$(cat); else [ -f "$1" ] || { echo "brief-check: $1 not found" >&2; exit 2; }; t=$(cat "$1"); fi
+bad=0
+f() { echo "FAIL $*"; bad=1; }
+for k in goal tried constraints question; do
+	printf '%s\n' "$t" | grep -qiE "^(#+ *|\*\*)?$k(s)?\b[ :*]*" || f "no '$k' section or line"
+done
+printf '%s\n' "$t" | grep -niE 'as above|as discussed|as mentioned|the earlier|like before|see (my )?(previous|earlier)|wspomnian|jak wyzej|jak ostatnio' | head -3 | while IFS= read -r l; do echo "FAIL context the reader lacks, line ${l%%:*}: ${l#*:}"; done | grep -q . && bad=1 && printf '%s\n' "$t" | grep -niE 'as above|as discussed|as mentioned|the earlier|like before|see (my )?(previous|earlier)|wspomnian|jak wyzej|jak ostatnio' | head -3 | while IFS= read -r l; do echo "FAIL context the reader lacks, line ${l%%:*}: ${l#*:}"; done
+n=${#t}
+[ "$n" -ge 200 ] || f "only $n characters: a cold reader needs the goal, the failure and the files"
+[ "$n" -le 12000 ] || f "$n characters: paste less, point at paths and the few lines that matter"
+printf '%s\n' "$t" | grep -qiE '(api[_-]?key|secret|passw(or)?d|token)[[:space:]]*[:=][[:space:]]*[A-Za-z0-9/+_=.-]{8,}|-----BEGIN [A-Z ]*PRIVATE KEY|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|/home/[a-z][a-z0-9_-]*/' && f "a secret, an e-mail address or a home path (strip it)"
+q=$(printf '%s\n' "$t" | awk 'tolower($0) ~ /^(#+ *|\*\*)?question/ {on=1} on' | head -8)
+printf '%s\n' "$q" | grep -qiE '\?|recommend|choose|which|why|how|czy|jak|dlaczego' || f "the question asks for nothing (what shape of answer is wanted?)"
+[ "$bad" = 0 ] && echo "brief ok ($n chars)"
+exit $bad

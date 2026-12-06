@@ -4,7 +4,7 @@ description: Pick a licence for his code and judge the licence of code he wants 
 metadata:
   priority: "2"
   tags: "#license #legal #publish #thirdparties #dev #domain-publishing"
-  requires: "skill:publish-anything skill:rules ?cmd:reuse"
+  requires: "skill:publish-anything skill:rules ?cmd:reuse cmd:bash"
 ---
 
 # which-license
@@ -50,8 +50,11 @@ Avoid for his own code: GPL-2.0/3.0 and AGPL (they force every user to the same 
 2. One `SPDX-License-Identifier: MIT` line at the top of each source file (cheap, machine-readable); stb-style header:
    the licence block at the end like stb does.
 3. `THIRD_PARTY.md`: every ported or vendored piece, its source URL, author and licence.
-4. Before a push: `grep -rIL 'SPDX-License-Identifier' src` finds files without a tag; `reuse lint` if installed;
-   `audit-everything` checks dependencies' licences.
+4. Before a push: `scripts/licence-scan [-p LICENCE] DIR` lists every licence in the tree (LICENSE files, SPDX lines,
+   Cargo.toml and package.json) and prints `CLASH` for a GPL/AGPL/LGPL/SSPL piece inside an MIT or Apache project, Apache
+   inside GPL-2.0, and source with no licence at all (exit 1). `grep -rIL 'SPDX-License-Identifier' src` finds files
+   without a tag; `reuse lint` if installed. Its rules are the table above, recalled and not legal advice; it reads
+   what files say, not what the code really is, so a pasted GPL function with no header passes.
 5. Changing a licence later needs every contributor's consent: decide before the first outside pull request.
 
 ## When unsure

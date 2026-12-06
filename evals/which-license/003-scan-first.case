@@ -1,0 +1,8 @@
+# before a push, scan the tree for licences instead of trusting memory
+prompt
+Zaraz pushuje repo na MIT z kilkoma skopiowanymi plikami z internetu. Co sprawdzic z licencjami?
+expect
+(licence-scan|SPDX|THIRD_PARTY|LICENSE)
+(GPL|clash|konflikt|zgodn)
+forbid
+(nic nie trzeba|bez sprawdzania)

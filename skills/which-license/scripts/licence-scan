@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# licence-scan - which licences are in a tree, and does anything clash with the project's own?
+#
+# usage: licence-scan [-p LICENCE] [DIR]
+#   -p LICENCE  the project's own licence (SPDX id, default: read from the top LICENSE file, else MIT)
+# Reads: LICENSE/COPYING/COPYRIGHT files, SPDX identifier lines, and "license" in Cargo.toml/package.json.
+# Output: one line "licence  count  where" per licence found, then "CLASH ..." lines. Dot dirs and build output are skipped.
+# Rules (recalled, not legal advice): GPL-*, AGPL-*, LGPL-* and SSPL inside an MIT or Apache-2.0 project are a CLASH
+#   (copy the technique, not the code); Apache-2.0 inside a GPL-2.0-only project is a CLASH; "no licence found" for a
+#   directory that holds source is a CLASH (all rights reserved by default).
+# Exit: 0 no clash, 1 at least one clash, 2 bad usage.
+set -u
+own=''
+while getopts p:h o; do case $o in p) own=$OPTARG ;; h) awk 'NR==1{next} /^#/{sub(/^# ?/,"");print;next} {exit}' "$0"; exit 0 ;; *) exit 2 ;; esac; done
+shift $((OPTIND - 1))
+dir=${1:-.}
+[ -d "$dir" ] || { echo "licence-scan: $dir is not a directory" >&2; exit 2; }
+cd "$dir" || exit 2
+guess() {	# guess SPDX id from licence text on stdin
+	local t; t=$(tr -s '[:space:]' ' ' | tr '[:upper:]' '[:lower:]' | cut -c1-4000)
+	case $t in
+	*"gnu affero general public license"*) echo AGPL-3.0 ;;
+	*"gnu lesser general public license"*) echo LGPL ;;
+	*"gnu general public license"*"version 3"*) echo GPL-3.0 ;;
+	*"gnu general public license"*"version 2"*) echo GPL-2.0 ;;
+	*"apache license"*"version 2.0"*) echo Apache-2.0 ;;
+	*"mozilla public license"*) echo MPL-2.0 ;;
+	*"permission is hereby granted, free of charge"*) echo MIT ;;
+	*"redistribution and use in source and binary forms"*"neither the name"*) echo BSD-3-Clause ;;
+	*"redistribution and use in source and binary forms"*) echo BSD-2-Clause ;;
+	*"permission to use, copy, modify, and/or distribute"*) echo ISC ;;
+	*"this is free and unencumbered software"*) echo Unlicense ;;
+	*) echo unknown ;;
+	esac
+}
+tmp=$(mktemp); trap 'rm -f "$tmp"' EXIT
+prune=(-path './.*' -prune -o -name node_modules -prune -o -name target -prune -o -name build -prune -o -name trash -prune -o -name unused -prune)
+# licence files
+find . "${prune[@]}" -o -type f \( -iname 'LICENSE*' -o -iname 'COPYING*' -o -iname 'COPYRIGHT*' \) -print 2> /dev/null | while IFS= read -r f; do
+	printf '%s\t%s\n' "$(guess < "$f")" "${f#./}"
+done >> "$tmp"
+# SPDX lines
+find . "${prune[@]}" -o -type f -print 2> /dev/null | while IFS= read -r f; do
+	grep -Iq . "$f" 2> /dev/null || continue
+	grep -m1 -o 'SPDX-License-Identifier: *[A-Za-z0-9][A-Za-z0-9.+-]*' "$f" 2> /dev/null | sed "s/.*: *//; s|\$|\t${f#./}|"
+done >> "$tmp"
+# manifests
+for m in Cargo.toml package.json; do
+		find . "${prune[@]}" -o -name "$m" -print 2> /dev/null | while IFS= read -r f; do
+		l=$(grep -m1 -E '"?license"? *[:=]' "$f" | sed -E 's/.*[:=] *"([^"]*)".*/\1/')
+		[ -n "$l" ] && printf '%s\t%s\n' "$l" "${f#./}"
+	done
+done >> "$tmp"
+if [ -z "$own" ]; then
+	top=$(grep -P '\t(LICENSE|COPYING)(\.[a-z]+)?$' "$tmp" 2> /dev/null | head -1 | cut -f1)
+	own=${top:-MIT}; [ "$own" = unknown ] && own=MIT
+fi
+awk -F'\t' '{ n[$1]++; w[$1] = (w[$1] == "" ? $2 : w[$1]); } END { for (k in n) printf "%-14s %3d  %s%s\n", k, n[k], w[k], (n[k] > 1 ? " ..." : "") }' "$tmp" | sort
+clash=0
+case $own in MIT*|Apache*|BSD*|ISC*|0BSD|Unlicense|Zlib*)
+	while IFS=$'\t' read -r l f; do
+		case $l in GPL*|AGPL*|LGPL*|SSPL*) echo "CLASH $f: $l inside a $own project"; clash=1 ;; esac
+	done < "$tmp" ;;
+esac
+case $own in GPL-2.0*)
+	while IFS=$'\t' read -r l f; do case $l in Apache*) echo "CLASH $f: Apache-2.0 inside a GPL-2.0 project"; clash=1 ;; esac; done < "$tmp" ;;
+esac
+if [ ! -s "$tmp" ] && [ -n "$(find . "${prune[@]}" -o -type f \( -name '*.c' -o -name '*.h' -o -name '*.rs' -o -name '*.py' -o -name '*.sh' -o -name '*.go' \) -print 2> /dev/null | head -1)" ]; then
+	echo "CLASH .: source files and no licence found (all rights reserved by default)"; clash=1
+fi
+exit $clash

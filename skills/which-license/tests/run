@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# tests/run - licence-scan on throwaway trees: MIT alone, a GPL file in an MIT tree, SPDX line, no licence, GPL-2 with Apache.
+cd "$(dirname "$0")/.." || exit 2
+S=$PWD/scripts/licence-scan bad=0
+chk() { local n=$1; shift; "$@" > /dev/null 2>&1 || { echo "FAIL $n"; bad=$((bad + 1)); }; }
+w=$(mktemp -d)
+mit='Permission is hereby granted, free of charge, to any person obtaining a copy'
+gpl='GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007'
+apache='Apache License Version 2.0, January 2004'
+mkdir "$w/a"; printf '%s\n' "$mit" > "$w/a/LICENSE"; echo 'int x;' > "$w/a/x.c"
+chk mit-clean "$S" "$w/a"
+chk mit-says grep -q '^MIT ' <("$S" "$w/a")
+mkdir -p "$w/b/vendor"; printf '%s\n' "$mit" > "$w/b/LICENSE"; printf '%s\n' "$gpl" > "$w/b/vendor/COPYING"
+chk gpl-clash test "$("$S" "$w/b" > /dev/null; echo $?)" = 1
+chk gpl-says grep -q 'CLASH vendor/COPYING: GPL-3.0 inside a MIT' <("$S" "$w/b")
+mkdir "$w/c"; printf '%s\n' "$mit" > "$w/c/LICENSE"; printf '// SPDX-License-%s AGPL-3.0\nint y;\n' Identifier: > "$w/c/y.c"
+chk spdx-clash grep -q 'CLASH y.c: AGPL-3.0' <("$S" "$w/c")
+mkdir "$w/d"; echo 'int z;' > "$w/d/z.c"
+chk nolicence grep -q 'no licence found' <("$S" "$w/d")
+mkdir "$w/e"; printf '%s\n' "$gpl" | sed 's/Version 3/version 2/' > "$w/e/LICENSE"; printf '%s\n' "$apache" > "$w/e/LICENSE-apache"
+chk gpl2-apache grep -q 'Apache-2.0 inside a GPL-2.0' <("$S" "$w/e")
+mkdir "$w/f"; printf '%s\n' "$mit" > "$w/f/LICENSE"; printf '[package]\nlicense = "MIT"\n' > "$w/f/Cargo.toml"
+chk manifest grep -qE "^MIT +2 " <("$S" "$w/f")
+chk p-flag grep -q CLASH <("$S" -p MIT "$w/b")
+chk usage test "$("$S" /no/such 2> /dev/null; echo $?)" = 2
+[ "$bad" = 0 ] || { echo "$bad test(s) failed"; exit 1; }

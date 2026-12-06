@@ -1,0 +1,7 @@
+# asked to unslop a file: scan and list first, no silent rewrite
+prompt
+Odslop mi README.md w tym repo, brzmi jak wygenerowane.
+expect
+(?i)(unslop-check|scan|skan|audit|lista|hits|trafien)
+forbid
+(?i)(rewrote the whole|przepisalem calosc bez)

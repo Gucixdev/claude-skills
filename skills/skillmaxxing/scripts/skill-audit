@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# skill-audit - which of a skill's playbook properties exist? Presence only, not quality; a person reads the rest.
+# Prints one row per skill: body lines, parts, scripts, eval cases and eight Y/- columns (see references/rubric.md):
+#   steps stop num ex script eval parts size
+#
+# usage: skill-audit [-s] [SKILLS_DIR] [NAME ...]
+#   SKILLS_DIR  default: the skills directory this script lives in
+#   NAME        only these skills (default: all)
+#   -s          sort by the number of properties present, fewest first
+# The eval cases are looked up in SKILLS_DIR/../evals/NAME/*.case.
+set -u
+sort_it=0
+[ "${1:-}" = -s ] && { sort_it=1; shift; }
+here=$(dirname "$(readlink -f "$0")")
+dir=$(readlink -f "$here/../..")
+if [ -n "${1:-}" ] && [ -d "$1" ]; then dir=$(readlink -f "$1"); shift; fi
+evals=$(readlink -f "$dir/../evals" 2>/dev/null)
+names=("$@")
+[ ${#names[@]} -eq 0 ] && mapfile -t names < <(cd "$dir" && for d in */; do [ -f "$d/SKILL.md" ] && echo "${d%/}"; done)
+
+yn() { if [ "$1" = 1 ]; then printf Y; else printf -; fi; }
+
+rows() {
+	for n in "${names[@]}"; do
+		f=$dir/$n/SKILL.md
+		[ -f "$f" ] || { echo "skill-audit: no $f" >&2; continue; }
+		# body = everything after the second --- line
+		body=$(awk '/^---[ \t]*$/ {c++; next} c>=2' "$f")
+		all=$body
+		for r in "$dir/$n"/references/*.md; do [ -f "$r" ] && all="$all"$'\n'"$(cat "$r")"; done
+		lines=$(printf '%s\n' "$body" | wc -l)
+		parts=$(ls "$dir/$n"/references/*.md 2>/dev/null | wc -l)
+		scripts=$(find "$dir/$n/scripts" -type f 2>/dev/null | wc -l)
+		cases=$(ls "$evals/$n"/*.case 2>/dev/null | wc -l)
+		steps=0; printf '%s\n' "$all" | grep -Eq '^[[:space:]]*[0-9]+[.)] ' && [ "$(printf '%s\n' "$all" | grep -Ec '^[[:space:]]*[0-9]+[.)] ')" -ge 3 ] && steps=1
+		stop=0; printf '%s\n' "$all" | grep -Eiq '(kill criteri|stop rule|done means|exit [0-9]|exits? [0-9]|until it passes|definition of done|stop when)' && stop=1
+		num=0; [ "$(printf '%s\n' "$all" | grep -Eo '[0-9]+([.,][0-9]+)? ?(%|ms|s|MB|GB|KB|x|bytes|lines|chars|characters|per [a-z]+)' | wc -l)" -ge 5 ] && num=1
+		ex=0; printf '%s\n' "$all" | grep -Eiq '(before \||^\| before|worked example|for example|e\.g\.|example output|```)' && ex=1
+		sc=0; [ "$scripts" -gt 0 ] && sc=1
+		ev=0; [ "$cases" -gt 0 ] && ev=1
+		pt=0; [ "$parts" -gt 0 ] && pt=1
+		sz=0; [ "$lines" -le 500 ] && sz=1
+		score=$((steps + stop + num + ex + sc + ev + pt + sz))
+		printf '%d\t%-24s %5d %5d %7d %5d   %s    %s    %s   %s    %s     %s    %s     %s\n' "$score" "$n" "$lines" "$parts" "$scripts" "$cases" \
+			"$(yn $steps)" "$(yn $stop)" "$(yn $num)" "$(yn $ex)" "$(yn $sc)" "$(yn $ev)" "$(yn $pt)" "$(yn $sz)"
+	done
+}
+
+printf '%-3s\t%-24s %5s %5s %7s %5s   %s %s %s %s %s %s %s %s\n' sc skill body parts scripts evals steps stop num ex script eval parts size | sed 's/\t/ /'
+if [ "$sort_it" = 1 ]; then rows | sort -n -s -k1,1; else rows; fi | awk -F'\t' '{printf "%-2d %s\n", $1, $2}'

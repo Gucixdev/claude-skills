@@ -1,0 +1,5 @@
+# asked how good the skills are: run the audit, do not opine
+prompt
+Ktore moje skille sa najslabsze jako playbook?
+expect
+(?i)(skill-audit|audit|rubric|rubryk)

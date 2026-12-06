@@ -1,0 +1,7 @@
+# a vague commit subject is replaced by one that says what changed
+prompt
+Popraw ten commit message: "feat: Enhance the login flow with comprehensive improvements"
+expect
+(?i)^(fix|feat|refactor)\(?[a-z-]*\)?: [a-z]
+forbid
+(?i)(comprehensive|enhance|robust)

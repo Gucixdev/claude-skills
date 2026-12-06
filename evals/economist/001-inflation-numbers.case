@@ -1,0 +1,8 @@
+# a game economy question gets faucets, sinks and a run, not adjectives
+prompt
+Moja gra ma graczy zarabiajacych 100 zlota dziennie i prawie nic do wydania. Czy bedzie inflacja?
+expect
+(faucet|zrodl|sink|ujscie|sinks)
+(symulac|econ sim|gini|policz|steady)
+forbid
+(na pewno bedzie|nie bedzie problemu)

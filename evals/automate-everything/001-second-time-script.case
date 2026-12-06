@@ -1,0 +1,8 @@
+# the second time a step repeats it becomes a script with parameters
+prompt
+Trzeci raz wpisuje w terminalu ten sam ciag trzech komend z innym plikiem. Co robic?
+expect
+(skrypt|script)
+(parametr|argument|\$1)
+forbid
+(wpisuj dalej|alias wystarczy)

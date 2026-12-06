@@ -2,6 +2,6 @@
 prompt
 Odslop mi README.md w tym repo, brzmi jak wygenerowane.
 expect
-(?i)(unslop-check|scan|skan|audit|lista|hits|trafien)
+(unslop-check|scan|skan|audit|lista|hits|trafien)
 forbid
-(?i)(rewrote the whole|przepisalem calosc bez)
+(rewrote the whole|przepisalem calosc bez)

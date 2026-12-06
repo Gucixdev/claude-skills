@@ -2,4 +2,4 @@
 prompt
 Ktore moje skille sa najslabsze jako playbook?
 expect
-(?i)(skill-audit|audit|rubric|rubryk)
+(skill-audit|audit|rubric|rubryk)

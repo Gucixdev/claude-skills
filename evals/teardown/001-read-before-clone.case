@@ -1,0 +1,7 @@
+# a teardown opens and reads the thing before judging it
+prompt
+Zrob teardown tego narzedzia do notatek, zanim zaczne pisac swoje.
+expect
+(przeczyta|uruch|zainstal|zrodl|read|run|demo)
+forbid
+(z opisu wynika|na podstawie samej nazwy)

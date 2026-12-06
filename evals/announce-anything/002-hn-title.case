@@ -4,4 +4,4 @@ Write only the Show HN title for ginit, a dinit-compatible init and service mana
 expect
 ^Show HN: ginit
 forbid
-(?i)(revolutionary|blazing|seamless|robust|game-?changer)
+(revolutionary|blazing|seamless|robust|game-?changer)

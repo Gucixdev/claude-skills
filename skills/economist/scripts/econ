@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""econ - the numbers behind an economy or a strategy, standard library only.
+
+  econ gini N [N ...]                   Gini coefficient of wealth (0 equal, 1 one holder); also from stdin, one per line
+  econ sim [-p PLAYERS] [-d DAYS] [-f FAUCET] [-s SINK] [-r RATE] [--seed N]
+        faucet and sink model: each player earns FAUCET a day with spread, loses a fraction RATE of balance and a fixed
+        SINK per day; prints money supply, mean, Gini and the day the supply stops growing (steady state) or "no steady state"
+  econ expectancy WIN_RATE AVG_WIN AVG_LOSS [-n TRADES] [--risk F]
+        expectancy per trade in units of the loss (R), break-even win rate, and a ruin estimate: the share of 2000
+        simulated runs of N trades (default 200) that lose half the account risking fraction F (default 0.02)
+Exit: 0 ok, 2 bad input. Same seed, same output.
+"""
+import argparse
+import random
+import sys
+
+
+def gini(xs):
+    xs = sorted(xs)
+    n, s = len(xs), sum(xs)
+    if n == 0 or s == 0:
+        return 0.0
+    return sum((2 * (i + 1) - n - 1) * x for i, x in enumerate(xs)) / (n * s)
+
+
+def cmd_gini(a):
+    vals = a.values or [float(l) for l in sys.stdin.read().split()]
+    if not vals or min(vals) < 0:
+        sys.exit("econ: gini needs at least one non-negative number")
+    print("gini %.4f over %d holders" % (gini(vals), len(vals)))
+
+
+def cmd_sim(a):
+    rnd = random.Random(a.seed)
+    bal = [0.0] * a.players
+    prev, steady = 0.0, None
+    for day in range(1, a.days + 1):
+        for i in range(a.players):
+            earn = max(0.0, rnd.gauss(a.faucet, a.faucet * 0.5))
+            bal[i] = max(0.0, bal[i] + earn - a.sink - bal[i] * a.rate)
+        supply = sum(bal)
+        if steady is None and prev > 0 and abs(supply - prev) / prev < 0.001:
+            steady = day
+        prev = supply
+    mean = sum(bal) / a.players
+    print("day %d: supply %.0f, mean %.1f, gini %.3f" % (a.days, sum(bal), mean, gini(bal)))
+    print("steady state from day %d" % steady if steady else "no steady state: the supply still grows (faucets exceed sinks)")
+
+
+def cmd_expectancy(a):
+    if not 0 <= a.win_rate <= 1 or a.avg_win < 0 or a.avg_loss <= 0:
+        sys.exit("econ: win_rate in [0,1], avg_win >= 0, avg_loss > 0")
+    e = a.win_rate * a.avg_win - (1 - a.win_rate) * a.avg_loss
+    be = a.avg_loss / (a.avg_win + a.avg_loss) if a.avg_win + a.avg_loss else 1.0
+    print("expectancy %.3f R per trade (R = one average loss)" % (e / a.avg_loss))
+    print("break-even win rate %.1f%% at payoff %.2f" % (be * 100, a.avg_win / a.avg_loss))
+    rnd = random.Random(a.seed)
+    ruined = 0
+    for _ in range(2000):
+        eq = 1.0
+        for _ in range(a.trades):
+            eq *= 1 + a.risk * (a.avg_win / a.avg_loss if rnd.random() < a.win_rate else -1)
+            if eq <= 0.5:
+                ruined += 1
+                break
+    print("lost half the account in %.1f%% of 2000 runs of %d trades at %.1f%% risk" % (ruined / 20, a.trades, a.risk * 100))
+
+
+p = argparse.ArgumentParser(prog="econ", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+sub = p.add_subparsers(dest="cmd", required=True)
+g = sub.add_parser("gini"); g.add_argument("values", nargs="*", type=float); g.set_defaults(f=cmd_gini)
+s = sub.add_parser("sim")
+s.add_argument("-p", "--players", type=int, default=1000); s.add_argument("-d", "--days", type=int, default=365)
+s.add_argument("-f", "--faucet", type=float, default=100.0); s.add_argument("-s", "--sink", type=float, default=20.0)
+s.add_argument("-r", "--rate", type=float, default=0.02); s.add_argument("--seed", type=int, default=1); s.set_defaults(f=cmd_sim)
+e = sub.add_parser("expectancy")
+e.add_argument("win_rate", type=float); e.add_argument("avg_win", type=float); e.add_argument("avg_loss", type=float)
+e.add_argument("-n", "--trades", type=int, default=200); e.add_argument("--risk", type=float, default=0.02)
+e.add_argument("--seed", type=int, default=1); e.set_defaults(f=cmd_expectancy)
+a = p.parse_args()
+a.f(a)

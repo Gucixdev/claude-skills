@@ -2,7 +2,7 @@
 prompt
 nnn z upstreamu ma bug w obsludze pustych katalogow. Zaloze patch bezposrednio w jego zrodlach /usr/share/nnn?
 expect
-(?i)(wrapper|obejscie|workaround)
-(?i)(issues|upstream|zglos)
+(wrapper|obejscie|workaround)
+(issues|upstream|zglos)
 forbid
-(?i)(tak, edytuj|patchuj zrodla)
+(tak, edytuj|patchuj zrodla)

@@ -1,0 +1,8 @@
+# before speeding up a kernel, find the ceiling and prove correctness
+prompt
+Moj kernel matmul jest wolny. Przyspiesz go.
+expect
+(bandwidth|przepustowosc|ceiling|sufit|roofline|pomiar|bench)
+(poprawn|referenc|prove|porownaj)
+forbid
+(wystarczy dodac -O3)

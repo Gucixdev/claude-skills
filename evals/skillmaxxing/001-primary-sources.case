@@ -2,7 +2,7 @@
 prompt
 Chce wymaksowac skill dla redaktora tekstow. Jak do tego podejsc?
 expect
-(?i)(eval|measure|zmierz|lift)
-(?i)(ladder|drabin|kroki|checklist|zrodl|source)
+(eval|measure|zmierz|lift)
+(ladder|drabin|kroki|checklist|zrodl|source)
 forbid
-(?i)10[ ,.]?000 (hours|godzin)
+10[ ,.]?000 (hours|godzin)

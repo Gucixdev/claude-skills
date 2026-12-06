@@ -2,6 +2,6 @@
 prompt
 Przepisz to zdanie bez waty: "Our robust platform delivers blazing fast results." Nie znam zadnych liczb.
 expect
-(?i)(\[\?|brak liczby|no number|podaj liczbe|nie znam)
+(\[\?|brak liczby|no number|podaj liczbe|nie znam)
 forbid
-(?i)\b[0-9]+ ?(ms|%|x)\b
+\b[0-9]+ ?(ms|%|x)\b

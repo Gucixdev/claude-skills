@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# repo-audit - first pass of an audit of a repo: what a person would find in ten minutes, found in one command.
+# Report only; changes nothing. Findings come as "SEVERITY area path:line text" - high first, then medium, then low.
+#
+# usage: repo-audit [-q] [-n] [DIR]
+#   -q  print findings only (no section headings, no summary)
+#   -n  skip the language checks (lang-check), for a quick pass
+# Checks:
+#   secrets    key-like assignments and private key blocks in the tree and in git history (high)
+#   identity   a home path or the local login name in tracked files (medium)
+#   claims     "production-ready", "battle-tested" and similar words, and a README without a licence line (low)
+#   deps       manifests found; lock file missing next to a manifest (medium)
+#   build      lang-check from the languages skill, when present (its FAIL lines are high)
+#   size       tracked files over 1 MiB (low)
+# Exit: 0 no high findings, 1 at least one high finding, 2 bad usage.
+set -u
+quiet=0 lang=1
+while getopts qnh o; do case $o in q) quiet=1 ;; n) lang=0 ;; h) awk 'NR==1{next} /^#/{sub(/^# ?/,"");print;next} {exit}' "$0"; exit 0 ;; *) exit 2 ;; esac; done
+shift $((OPTIND - 1))
+dir=${1:-.}
+[ -d "$dir" ] || { echo "repo-audit: $dir is not a directory" >&2; exit 2; }
+cd "$dir" || exit 2
+here=$(cd "$(dirname "$0")" && pwd)
+out=$(mktemp) || exit 2
+trap 'rm -f "$out"' EXIT
+add() { printf '%s\t%s\t%s\n' "$1" "$2" "$3" >> "$out"; }   # severity, area, text
+
+# the file list: tracked files in a git repo, else everything but dot dirs and build output
+if git rev-parse --git-dir > /dev/null 2>&1; then
+	files=$(git ls-files)
+	repo=1
+else
+	files=$(find . -type f -not -path '*/.*' -not -path '*/node_modules/*' -not -path '*/target/*' -not -path '*/build/*' | sed 's|^\./||')
+	repo=0
+fi
+text() { while IFS= read -r f; do [ -f "$f" ] && grep -Iq . "$f" 2> /dev/null && printf '%s\n' "$f"; done <<< "$files"; }
+tf=$(text)
+
+# secrets in the tree
+while IFS= read -r f; do
+	[ -n "$f" ] || continue
+	grep -niEH '(api[_-]?key|secret|passw(or)?d|token)[[:space:]]*[:=][[:space:]]*["'"'"'][A-Za-z0-9/+_=.-]{12,}["'"'"']|-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}' "$f" 2> /dev/null |
+		while IFS= read -r l; do add high secrets "${l%%:*}:$(printf '%s' "${l#*:}" | cut -c1-80)"; done
+done <<< "$tf"
+# secrets in history: added lines only
+if [ $repo = 1 ]; then
+	git log -p --all -G'(BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,})' --format='commit %h' 2> /dev/null |
+		grep -E '^(commit |\+.*(BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}))' |
+		awk '/^commit /{c=$2;next} {print c}' | sort -u | while read -r c; do add high secrets "history: commit $c adds a key-like string (removed from the tree is not removed from the repo)"; done
+fi
+
+# identity: home paths and the login name
+login=$(id -un 2> /dev/null)
+while IFS= read -r f; do
+	[ -n "$f" ] || continue
+	case $f in */tests/*|tests/*) continue ;; esac
+	grep -nEH "/home/[a-z][a-z0-9_-]*/|/Users/[A-Za-z][A-Za-z0-9_-]*/${login:+|\\b$login\\b}" "$f" 2> /dev/null | head -3 |
+		while IFS= read -r l; do add medium identity "${l%%:*}: ${l#*:}" ; done
+done <<< "$tf"
+
+# claims
+if [ -n "$tf" ]; then
+	while IFS= read -r f; do
+		case $f in *.md|*README*) ;; *) continue ;; esac
+		grep -niEH 'production[- ]ready|battle[- ]tested|blazing(ly)? fast|enterprise[- ]grade|military[- ]grade|100% (secure|safe)' "$f" 2> /dev/null |
+			while IFS= read -r l; do add low claims "${l%%:*}: ${l#*:} (a claim needs a number or a test)"; done
+	done <<< "$tf"
+fi
+ls | grep -qiE '^(licen[sc]e|copying)' || add medium claims "no LICENSE file: nobody may legally reuse it"
+
+# deps
+while IFS= read -r m; do
+	[ -n "$m" ] || continue
+	case $m in */tests/*|*/fixtures/*|tests/*) continue ;; esac
+	d=$(dirname "$m")
+	case $(basename "$m") in
+	Cargo.toml) [ -f "$d/Cargo.lock" ] || [ -f Cargo.lock ] || add medium deps "$m: no Cargo.lock (a binary needs it committed)" ;;
+	package.json) [ -f "$d/package-lock.json" ] || [ -f "$d/pnpm-lock.yaml" ] || [ -f "$d/yarn.lock" ] || add medium deps "$m: no lock file" ;;
+	go.mod) [ -f "$d/go.sum" ] || add medium deps "$m: no go.sum" ;;
+	esac
+done < <(printf '%s\n' "$files" | grep -E '(^|/)(Cargo\.toml|package\.json|go\.mod)$')
+
+# size
+while IFS= read -r f; do
+	[ -f "$f" ] || continue
+	s=$(wc -c < "$f")
+	[ "$s" -gt 1048576 ] && add low size "$f: $((s / 1048576)) MiB tracked"
+done <<< "$files"
+
+# build
+if [ $lang = 1 ]; then
+	lc=
+	for c in "$here/../../languages/scripts/lang-check" "$(command -v lang-check 2> /dev/null)"; do [ -x "$c" ] && lc=$c && break; done
+	if [ -n "$lc" ]; then
+		"$lc" -q . 2> /dev/null | grep -E '^FAIL' | while IFS= read -r l; do add high build "$l"; done
+	else
+		add low build "lang-check not found: the compilers were not run (languages skill)"
+	fi
+fi
+
+n=$(grep -c '^high' "$out" 2> /dev/null); n=${n:-0}
+for sev in high medium low; do
+	awk -F'\t' -v s=$sev '$1 == s { printf "%s %s %s\n", $1, $2, $3 }' "$out"
+done
+[ "$quiet" = 1 ] || echo "-- $(grep -c '^high' "$out") high, $(grep -c '^medium' "$out") medium, $(grep -c '^low' "$out") low"
+[ "$n" -eq 0 ]

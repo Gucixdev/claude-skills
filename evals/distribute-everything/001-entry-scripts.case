@@ -1,0 +1,8 @@
+# a shippable project has run, test, check, bench entry scripts
+prompt
+Projekt w C jest prawie gotowy do pokazania innym. Co jeszcze?
+expect
+(run|test|check|bench)
+(README|pack|release|czysty)
+forbid
+(nic wiecej)

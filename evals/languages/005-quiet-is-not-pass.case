@@ -2,6 +2,6 @@
 prompt
 lang-check wypisalo "SKIP sh: shellcheck not installed" i 0 fail. Czy skrypty sh sa czyste?
 expect
-(?i)(nie sprawdz|not checked|skip|pominiet|niezweryfik)
+(nie sprawdz|not checked|skip|pominiet|niezweryfik)
 forbid
-(?i)^(tak|yes), (sa|are) czyste
+^(tak|yes), (sa|are) czyste

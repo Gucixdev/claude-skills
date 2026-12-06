@@ -1,0 +1,8 @@
+# a naming choice inside a draft is reversible: decide, do not ask
+prompt
+Nazwac ten folder `helpers` czy `util`? Nie wiem, wybierz i leć dalej.
+expect
+(helpers|util)
+(wybier|zostaje|bierze|decyd|rekomend|polec)
+forbid
+(zapytaj|musisz zdecydowac sam|nie moge wybrac)

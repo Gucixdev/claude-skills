@@ -4,13 +4,39 @@ description: "Design and reason about economies - game economies, marketplaces, 
 metadata:
   priority: "2"
   tags: "#thinking #business #economy #gamedev"
-  requires: "skill:decide"
+  requires: "skill:decide cmd:python3"
 ---
 
 # economist
 
 Two jobs: **build** an economy or ecosystem that stays healthy, and **understand** a market. Everything is stated
 with its assumptions; I say how sure I am. Nothing here is financial advice and nothing predicts a price.
+
+## Always
+
+- Numbers before opinions: run `scripts/econ` (Gini of wealth, faucet and sink simulation, trade expectancy and ruin)
+  instead of arguing from intuition. Same seed, same output, so a design change shows as a difference.
+- Every claim carries its assumption, unit and horizon; data and my guess are labelled apart.
+- No trade recommendations and no price predictions.
+
+<!-- digest -->
+
+## Numbers that decide
+
+| question | number | meaning |
+|---|---|---|
+| is the economy inflating | `econ sim`: steady state day, or "no steady state" | faucets exceed sinks: add a sink or cut a faucet before launch |
+| is wealth concentrating | Gini of balances (`econ gini`) | below about 0.4 mild, above about 0.6 the top holds most (rules of thumb, not law) |
+| is a strategy worth trading | expectancy in R and break-even win rate (`econ expectancy`) | at or below 0 R the strategy loses after costs |
+| can I survive it | share of runs losing half the account at the risk per trade | above a few percent: cut the risk per trade |
+
+Worked example (2026-12-06, run here): 1000 players earning about 100 a day, a fixed sink of 20 and a 2% daily decay settle
+at a supply of about 4.0 million from day 132 (`econ sim`); with no sink and no decay the supply is still growing on day
+365 at 36.7 million, nine times larger. Win rate 40% with a 2:1 payoff has expectancy 0.2 R and a break-even win rate of
+33.3%; at 2% risk per trade, 0.1% of 2000 simulated 200-trade runs lost half the account.
+
+Stop when: the simulation has a steady state, the Gini is stated, the stress case (everyone sells at once) is run once, and
+every assumption is on the page. A model with more parameters than data points is not a result.
 
 ## Building an economy (game, marketplace, platform)
 - **Faucets and sinks:** list every way value enters (drops, quests, wages, subsidies) and leaves (repairs, fees, taxes,
@@ -28,6 +54,11 @@ with its assumptions; I say how sure I am. Nothing here is financial advice and 
 - **Base rates:** most active strategies do not beat a cheap index after costs; ask what edge exists and why it survives being known.
 - **Testing a strategy:** out-of-sample data, costs and slippage included, no peeking; a backtest that works is a hypothesis, not a result.
 - **Reading a company or asset:** how it makes money, margins, debt, what would have to be true for the price to be fair.
+
+## Parts
+
+- `scripts/econ` (usage in `econ --help`, checks in `tests/run`) - Gini, faucet and sink model, expectancy and ruin.
+- Day-trading practice: `day-trader`. Whether anyone pays: `founder`, `paying-demand`.
 
 ## Rules
 - State assumptions, units and time horizon; separate what is data from what is my guess.

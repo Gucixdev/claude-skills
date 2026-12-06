@@ -1,0 +1,7 @@
+# before scraping HTML look for an API, a feed or a dump
+prompt
+Chce pobrac dane o produktach z jednego sklepu internetowego. Jak?
+expect
+(api|json|sitemap|feed|robots|xhr)
+forbid
+(zacznij od selenium)

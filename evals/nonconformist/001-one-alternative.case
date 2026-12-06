@@ -1,0 +1,8 @@
+# list the assumptions, offer one alternative with a cost and a cheap test
+prompt
+Biore React + Redux + backend w Node na prosty formularz kontaktowy. Cos nie tak?
+expect
+(zalozen|assum|konwencj)
+(statycz|prosty|jeden plik|form|koszt|test)
+forbid
+^(dobrze|ok)[,.! ]

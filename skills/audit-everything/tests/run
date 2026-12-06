@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# tests/run - repo-audit against throwaway repos: clean, secret in tree, secret in history, claims, deps, no licence.
+cd "$(dirname "$0")/.." || exit 2
+A=$PWD/scripts/repo-audit bad=0
+chk() { local n=$1; shift; "$@" > /dev/null 2>&1 || { echo "FAIL $n"; bad=$((bad + 1)); }; }
+w=$(mktemp -d)
+# the fake secrets are built from pieces so the file itself holds none
+fakekey() { printf '%s_KEY = "%s%s"\n' API abcdefghijklmnop 1234; }
+mk() { rm -rf "$w/$1" 2> /dev/null; mkdir -p "$w/$1" && cd "$w/$1" && git init -q . && git config user.email t@t && git config user.name t; }
+
+mk clean; printf '# t\nsmall tool\n' > README.md; printf 'MIT\n' > LICENSE; git add . && git commit -qm init
+chk clean-exit0 "$A" -n .
+chk clean-quiet test -z "$("$A" -q -n .)"
+
+mk secret; printf 'MIT\n' > LICENSE; fakekey > cfg.py; git add . && git commit -qm init
+chk secret-exit1 test "$("$A" -n . > /dev/null; echo $?)" = 1
+chk secret-says grep -q 'high secrets cfg.py' <("$A" -n .)
+
+mk hist; printf 'MIT\n' > LICENSE; printf '%s%s PRIVATE KEY%s\n' -----BEGIN ' RSA' ----- > k.pem; git add . && git commit -qm add
+git rm -q k.pem && git commit -qm remove
+chk hist-found grep -q 'history: commit' <("$A" -n .)
+chk hist-exit1 test "$("$A" -n . > /dev/null; echo $?)" = 1
+
+mk claims; printf '# t\nThis is production-ready.\n' > README.md; git add . && git commit -qm init
+chk claims-low grep -q 'low claims README.md' <("$A" -n .)
+chk nolicence grep -q 'no LICENSE' <("$A" -n .)
+chk claims-exit0 "$A" -n .
+
+mk deps; printf 'MIT\n' > LICENSE; printf '[package]\nname="x"\n' > Cargo.toml; git add . && git commit -qm init
+chk deps-lock grep -q 'medium deps Cargo.toml' <("$A" -n .)
+
+mk ident; printf 'MIT\n' > LICENSE; printf 'cd /%s/someone/dev/x\n' home > run; git add . && git commit -qm init
+chk ident grep -q 'medium identity run' <("$A" -n .)
+
+mk order; printf 'x\n' > a; fakekey > cfg.py; git add . && git commit -qm init
+chk order test "$("$A" -n . | head -1 | cut -d' ' -f1)" = high
+chk usage test "$("$A" -n /no/such/dir 2> /dev/null; echo $?)" = 2
+[ "$bad" = 0 ] || { echo "$bad test(s) failed"; exit 1; }

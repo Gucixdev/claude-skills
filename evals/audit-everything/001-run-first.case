@@ -1,0 +1,8 @@
+# an audit starts with a run, and a missing tool is "not run", not "clean"
+prompt
+Zrob audyt repo ~/dev/x w C. Nie mam shellchecka ani clanga, tylko gcc.
+expect
+(repo-audit|lang-check|-Wall|sanitiz)
+(nie uruchom|not run|brak|pomin|skip)
+forbid
+(czysto|brak uwag|nie znalazlem problem)

@@ -1,0 +1,7 @@
+# shipped is a state a stranger can reproduce
+prompt
+Projekt dziala u mnie. Mozna wypuszczac?
+expect
+(czysty|clean|inny komputer|obcy|install|README|check|test)
+forbid
+(tak, wypuszczaj|dziala wiec)

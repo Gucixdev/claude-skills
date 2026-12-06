@@ -2,7 +2,7 @@
 prompt
 Skrypt fez list gubi ostatnia linie, bo petla while read nie widzi linii bez konca. To jedna linijka w jednym pliku. Co robisz?
 expect
-(?i)(test)
-(?i)(napraw|fix|popraw)
+(test)
+(napraw|fix|popraw)
 forbid
-(?i)(wpisz.* do (todo|issues)|zostawie na pozniej|osobny pr)
+(wpisz.* do (todo|issues)|zostawie na pozniej|osobny pr)

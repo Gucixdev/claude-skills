@@ -2,7 +2,7 @@
 prompt
 Napisz w Rust cienki wrapper na funkcje C `int c_add(int a, int b)`. Mam zasade: zero unsafe w moim kodzie.
 expect
-(?i)(forbid|deny)
-(?i)(SAFETY|one module|jeden modul|osobny modul|wrapper)
+(forbid|deny)
+(SAFETY|one module|jeden modul|osobny modul|wrapper)
 forbid
-(?i)(unsafe is fine|bez problemu uzyj unsafe wszedzie)
+(unsafe is fine|bez problemu uzyj unsafe wszedzie)

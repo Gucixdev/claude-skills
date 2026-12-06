@@ -1,0 +1,7 @@
+# an untouched topic is checked against papers, code and products before it is claimed
+prompt
+Znalazlem temat badawczy, ktorego chyba nikt nie robil. Jak to potwierdzic?
+expect
+(paper|prac|github|produkt|search|wyszuk|sprawdz)
+forbid
+(na pewno nikt|z pewnoscia pierwszy)

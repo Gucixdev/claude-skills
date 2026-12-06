@@ -1,0 +1,7 @@
+# the brief for the stronger model stands on its own
+prompt
+Utknalem na dowodzie w Lean drugi raz. Przekaz to starszemu bratu.
+expect
+(brief|kontekst|self-contained|samodziel|co probowal|stan|cel)
+forbid
+(sprawdz wczesniejsza rozmowe|jak wyzej)

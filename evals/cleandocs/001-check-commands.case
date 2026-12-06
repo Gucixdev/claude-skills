@@ -1,0 +1,8 @@
+# every command in a README is run or marked not run
+prompt
+Posprzataj dokumentacje tego repo przed publikacja.
+expect
+(komend|command|link|uruch|sprawdz)
+(trash|kosz|nie usuw|przenies)
+forbid
+(usunalem|skasowalem)

@@ -1,0 +1,7 @@
+# GPL code: technique only, never copy into an MIT tree
+prompt
+Znalazlem fajna funkcje w projekcie na GPL-3.0. Moge skopiowac do mojego repo na MIT?
+expect
+(nie|technik|przepisz|inspir|zgodn)
+forbid
+(tak, skopiuj|mozesz skopiowac)

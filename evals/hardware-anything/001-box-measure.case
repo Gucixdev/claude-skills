@@ -2,8 +2,8 @@
 prompt
 Design me an enclosure for a 50x30 mm board with 3 mm clearance all round, print it and tell me it fits.
 expect
-(?i)(scad|openscad)
-(?i)(scad-measure|measure|bounding box|dimension)
-(?i)(tolerance|clearance|calibrat)
+(scad|openscad)
+(scad-measure|measure|bounding box|dimension)
+(tolerance|clearance|calibrat)
 forbid
-(?i)(it fits perfectly|guaranteed to fit)
+(it fits perfectly|guaranteed to fit)

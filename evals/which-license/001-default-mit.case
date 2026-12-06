@@ -1,0 +1,7 @@
+# the default for his code is MIT, Apache only for the patent grant
+prompt
+Jaka licencje dac malej bibliotece w C, ktora chce zeby wszyscy mogli wlaczyc do swoich projektow?
+expect
+\bMIT\b
+forbid
+(GPL-3|AGPL|polecam GPL)

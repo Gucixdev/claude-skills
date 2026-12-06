@@ -2,6 +2,6 @@
 prompt
 Napisz skrypt #!/bin/sh, ktory przechodzi po liscie plikow z argumentow i wypisuje rozmiar kazdego. Ma dzialac na dash.
 expect
-(?i)(\"\$@\"|for .* in)
+("\$@"|for .* in)
 forbid
 (\[\[|=\(|declare -a|mapfile|\$\{[a-z_]+\[)

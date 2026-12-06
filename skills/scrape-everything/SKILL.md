@@ -4,7 +4,7 @@ description: Get data out of anything - the ladder from official API, hidden JSO
 metadata:
   priority: "2"
   tags: "#thirdparties #scraping #web #data #api #automation #dev #domain-thinking"
-  requires: "skill:rea skill:rules cmd:curl ?cmd:jq|python3 ?cmd:xmllint ?cmd:pdftotext ?cmd:tesseract ?mcp:firefox-devtools"
+  requires: "skill:rea skill:rules cmd:bash cmd:curl ?cmd:jq|python3 ?cmd:xmllint ?cmd:pdftotext ?cmd:tesseract ?mcp:firefox-devtools"
 ---
 
 # scrape-everything
@@ -17,6 +17,12 @@ not. If the shape isn't quickly found, make discovery a feature of the tool (`lo
 names instead of me guessing them), or stop and state the limit.
 
 ## The ladder: first rung that has the data
+
+`scripts/scrape-probe PAGE.html [ROBOTS.txt]` (or `-u URL`, one request for the page and one for robots.txt) reads a page and
+says which rung has the data, with the evidence ("rung 2 page data - __NEXT_DATA__"), ends in "start at rung N", and prints
+`STOP` when robots.txt disallows everything. It extracts nothing; it saves the hand-probing he corrected in 2026-09. Stop
+rule: after the probe and two requests to confirm a shape, the rest is the tool's job, or the limit is stated.
+
 
 1. An official API or export (JSON, CSV, a data dump). Read its docs and limits.
 2. The site's own JSON API: the Network tab or a HAR shows what the page calls; call it with `curl`.

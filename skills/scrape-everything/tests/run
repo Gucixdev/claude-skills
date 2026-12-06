@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# tests/run - scrape-probe on saved pages: feed, embedded JSON, JS-only shell, static text, robots stop.
+cd "$(dirname "$0")/.." || exit 2
+P=$PWD/scripts/scrape-probe bad=0
+chk() { local n=$1; shift; "$@" > /dev/null 2>&1 || { echo "FAIL $n"; bad=$((bad + 1)); }; }
+w=$(mktemp -d)
+words=$(printf 'word%.0s ' $(seq 1 120))
+printf '<html><head><link rel="alternate" type="application/rss+xml" href="/feed"></head><body><p>%s</p></body></html>' "$words" > "$w/feed.html"
+chk feed grep -q 'rung 3 feed' <("$P" "$w/feed.html")
+chk feed-start grep -q 'start at rung 3' <("$P" "$w/feed.html")
+printf '<html><body><script id="__NEXT_DATA__" type="application/json">{"a":1}</script><p>%s</p></body></html>' "$words" > "$w/next.html"
+chk next grep -q 'rung 2 page data' <("$P" "$w/next.html")
+chk next-start grep -q 'start at rung 2' <("$P" "$w/next.html")
+printf '<html><body><script>fetch("/api/items/list")</script><p>%s</p></body></html>' "$words" > "$w/api.html"
+chk api grep -q 'rung 2 JSON API.*/api/items/list' <("$P" "$w/api.html")
+printf '<html><body><div id=app></div><script src=a.js></script><script src=b.js></script><script src=c.js></script></body></html>' > "$w/spa.html"
+chk spa grep -q 'rung 5 browser' <("$P" "$w/spa.html")
+chk spa-start grep -q 'start at rung 5' <("$P" "$w/spa.html")
+printf '<html><body><p>%s</p></body></html>' "$words" > "$w/static.html"
+chk static grep -q 'rung 4 static HTML' <("$P" "$w/static.html")
+chk static-start grep -q 'start at rung 4' <("$P" "$w/static.html")
+printf 'User-agent: *\nDisallow: /\n' > "$w/robots.txt"
+chk stop grep -q '^STOP' <("$P" "$w/static.html" "$w/robots.txt")
+chk stop-exit1 test "$("$P" "$w/static.html" "$w/robots.txt" > /dev/null; echo $?)" = 1
+printf 'User-agent: *\nDisallow: /admin\nCrawl-delay: 5\nSitemap: https://x.example/sitemap.xml\n' > "$w/r2.txt"
+chk delay grep -q 'Crawl-delay: 5' <("$P" "$w/static.html" "$w/r2.txt")
+chk sitemap grep -q 'rung 3 sitemap' <("$P" "$w/static.html" "$w/r2.txt")
+chk allowed-exit0 "$P" "$w/static.html" "$w/r2.txt"
+chk bad-url test "$("$P" -u ftp://x > /dev/null 2>&1; echo $?)" = 2
+chk usage test "$("$P" /no/such 2> /dev/null; echo $?)" = 2
+[ "$bad" = 0 ] || { echo "$bad test(s) failed"; exit 1; }

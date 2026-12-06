@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# scrape-probe - which rung of the scraping ladder has the data? Reads one page and its robots.txt, reports, extracts nothing.
+#
+# usage: scrape-probe PAGE.html [ROBOTS.txt]     analyse files already saved (offline, nothing is fetched)
+#        scrape-probe -u URL                      fetch the page and /robots.txt once each (curl, descriptive User-Agent), then analyse
+# Reports "rung N what - evidence", in ladder order (1 official API, 2 the site's JSON, 3 feeds and indexes, 4 static HTML,
+# 5 browser needed), then "start at rung N". robots.txt: a "Disallow: /" for all agents is reported as STOP,
+# Crawl-delay as a number to honour. Terms of service are not read: check them.
+# Exit: 0 report printed, 1 STOP (robots forbids everything), 2 bad usage or fetch failure.
+set -u
+[ "${1:-}" = -h ] && { awk 'NR==1{next} /^#/{sub(/^# ?/,"");print;next} {exit}' "$0"; exit 0; }
+page='' robots=''
+if [ "${1:-}" = -u ]; then
+	[ $# -eq 2 ] || { echo 'usage: scrape-probe -u URL' >&2; exit 2; }
+	case $2 in http://*|https://*) ;; *) echo "scrape-probe: URL must be http(s)" >&2; exit 2 ;; esac
+	d=$(mktemp -d); page=$d/page.html; robots=$d/robots.txt
+	ua='scrape-probe/1 (one request per file; contact in the repo)'
+	curl -fsSL --max-time 20 -A "$ua" -o "$page" "$2" || { echo "scrape-probe: could not fetch $2" >&2; exit 2; }
+	origin=$(printf '%s' "$2" | sed -E 's|^(https?://[^/]+).*|\1|')
+	curl -fsSL --max-time 20 -A "$ua" -o "$robots" "$origin/robots.txt" 2> /dev/null || : > "$robots"
+else
+	[ $# -ge 1 ] && [ -f "$1" ] || { echo 'usage: scrape-probe PAGE.html [ROBOTS.txt]' >&2; exit 2; }
+	page=$1; robots=${2:-}
+fi
+h=$(cat "$page")
+best=99 stop=0
+say() { echo "rung $1 $2"; [ "$1" -lt "$best" ] && best=$1; }
+if [ -n "$robots" ] && [ -f "$robots" ]; then
+	awk 'tolower($1)=="user-agent:"{ua=$2} ua=="*" && tolower($1)=="disallow:" && $2=="/"{f=1} END{exit !f}' "$robots" && { echo "STOP robots.txt disallows everything for all agents"; stop=1; }
+	cd=$(awk 'tolower($1)=="crawl-delay:"{print $2; exit}' "$robots"); [ -n "$cd" ] && echo "note robots.txt Crawl-delay: $cd seconds between requests"
+	sm=$(awk 'tolower($1)=="sitemap:"{print $2; exit}' "$robots"); [ -n "$sm" ] && say 3 "sitemap - $sm"
+fi
+printf '%s' "$h" | grep -qiE 'type="application/(rss|atom)\+xml"' && say 3 "feed - a <link rel=alternate> RSS or Atom tag"
+printf '%s' "$h" | grep -qE '/wp-json/|api\.php\?' && say 3 "CMS API - wp-json or MediaWiki api.php referenced"
+printf '%s' "$h" | grep -q '__NEXT_DATA__' && say 2 "page data - __NEXT_DATA__ JSON is embedded in the HTML"
+printf '%s' "$h" | grep -qE 'window\.__[A-Z_]+__ *=|__INITIAL_STATE__|__NUXT__' && say 2 "page data - a window.__STATE__ style JSON blob"
+printf '%s' "$h" | grep -qiE 'type="application/ld\+json"' && say 2 "structured data - JSON-LD in the page"
+api=$(printf '%s' "$h" | grep -oE '["'"'"'`](/api/[A-Za-z0-9_/.-]+|/graphql|/v[0-9]+/[A-Za-z0-9_/.-]+)["'"'"'`]' | sort -u | head -3 | tr '\n' ' ')
+[ -n "$api" ] && say 2 "JSON API - the page references: $api"
+printf '%s' "$h" | grep -qiE 'api\.[a-z0-9.-]+\.[a-z]+/|/developers?\b|/docs/api' && say 1 "official API - a link to an API or developer docs"
+text=$(printf '%s' "$h" | sed -E 's/<script[^>]*>.*<\/script>//g; s/<style[^>]*>.*<\/style>//g; s/<[^>]*>//g' | tr -s '[:space:]' ' ')
+scripts=$(printf '%s' "$h" | grep -oiE '<script' | wc -l)
+if [ "${#text}" -lt 400 ] && [ "$scripts" -ge 3 ]; then
+	say 5 "browser - only ${#text} characters of text and $scripts script tags: the content is rendered by JavaScript"
+elif [ "${#text}" -ge 400 ]; then
+	say 4 "static HTML - ${#text} characters of text in the page, a parser is enough"
+fi
+[ "$best" = 99 ] && best=4
+echo "start at rung $best"
+[ "$stop" = 0 ]

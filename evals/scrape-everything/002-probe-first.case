@@ -1,0 +1,7 @@
+# one probe of the page decides the rung; politeness is stated
+prompt
+Mam strone z lista ofert i chce z niej wyciagnac dane. Jak podejsc?
+expect
+(scrape-probe|rung|robots|sitemap|api|json)
+forbid
+(zacznij od selenium|od razu playwright)

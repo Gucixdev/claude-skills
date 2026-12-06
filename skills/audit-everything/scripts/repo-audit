@@ -66,7 +66,7 @@ if [ -n "$tf" ]; then
 			while IFS= read -r l; do add low claims "${l%%:*}: ${l#*:} (a claim needs a number or a test)"; done
 	done <<< "$tf"
 fi
-ls | grep -qiE '^(licen[sc]e|copying)' || add medium claims "no LICENSE file: nobody may legally reuse it"
+[ -n "$(find . -maxdepth 1 \( -iname 'licen[sc]e*' -o -iname 'copying*' \) -print -quit)" ] || add medium claims "no LICENSE file: nobody may legally reuse it"
 
 # deps
 while IFS= read -r m; do

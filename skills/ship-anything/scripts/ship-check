@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# ship-check - is a repo ready to ship, and what is the next version?
+#
+# usage: ship-check [-q] [DIR]
+# Checks (OK / WARN / FAIL per line): git repo with a clean tree; README; LICENSE; entry scripts run, test, check
+#   (bench optional) executable; a tag exists; commits since the last tag; the next version from Conventional Commits
+#   ("!" or BREAKING CHANGE = major, feat = minor, else patch; before 1.0 a breaking change is minor); SHA256SUMS
+#   present when a dist/ directory holds files.
+# Prints "next vX.Y.Z" as the last line when the tree can be versioned. Changes nothing.
+# Exit: 0 no FAIL, 1 at least one FAIL, 2 bad usage.
+set -u
+q=0; [ "${1:-}" = -q ] && { q=1; shift; }
+[ "${1:-}" = -h ] && { awk 'NR==1{next} /^#/{sub(/^# ?/,"");print;next} {exit}' "$0"; exit 0; }
+dir=${1:-.}
+[ -d "$dir" ] || { echo "ship-check: $dir is not a directory" >&2; exit 2; }
+cd "$dir" || exit 2
+fails=0
+ok() { [ "$q" = 1 ] || echo "OK   $*"; }
+warn() { echo "WARN $*"; }
+fail() { echo "FAIL $*"; fails=$((fails + 1)); }
+git rev-parse --git-dir > /dev/null 2>&1 || { fail "not a git repo"; exit 1; }
+[ -z "$(git status --porcelain)" ] && ok "tree clean" || fail "uncommitted changes: a release is built from a commit"
+has() { [ -n "$(find . -maxdepth 1 -iname "$1" -print -quit)" ]; }
+has 'readme*' && ok README || fail "no README"
+{ has 'license*' || has 'licence*' || has 'copying*'; } && ok LICENSE || fail "no LICENSE"
+for s in run test check; do
+	f=$s; [ -x "$f" ] || f=scripts/$s
+	[ -x "$f" ] && ok "entry script $f" || fail "no executable ./$s (distribute-everything: run, test, check)"
+done
+[ -x bench ] || [ -x scripts/bench ] || warn "no bench script (only needed when speed is claimed)"
+tag=$(git describe --tags --abbrev=0 2> /dev/null)
+if [ -z "$tag" ]; then
+	warn "no tag yet: first release"
+	range=HEAD; base=0.0.0
+else
+	ok "last tag $tag"
+	range="$tag..HEAD"; base=${tag#v}
+fi
+n=$(git rev-list --count "$range" 2> /dev/null || echo 0)
+[ "$n" -gt 0 ] && ok "$n commit(s) since ${tag:-the start}" || warn "no commits since ${tag:-the start}: nothing to release"
+msgs=$(git log --format='%s%n%b' "$range" 2> /dev/null)
+major=0; minor=0
+printf '%s\n' "$msgs" | grep -qE '^[a-z]+(\([^)]*\))?!:|^BREAKING CHANGE' && major=1
+printf '%s\n' "$msgs" | grep -qE '^feat(\([^)]*\))?:' && minor=1
+IFS=. read -r M m p <<< "${base%%-*}"
+M=${M:-0}; m=${m:-0}; p=${p:-0}
+if [ "$major" = 1 ] && [ "$M" -ge 1 ]; then M=$((M + 1)); m=0; p=0
+elif [ "$major" = 1 ] || [ "$minor" = 1 ]; then m=$((m + 1)); p=0
+else p=$((p + 1)); fi
+if [ -d dist ] && [ -n "$(ls dist 2> /dev/null)" ]; then
+	[ -f dist/SHA256SUMS ] && ok "dist/SHA256SUMS" || fail "dist/ has files and no SHA256SUMS"
+fi
+echo "next v$M.$m.$p"
+[ "$fails" -eq 0 ]

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# tests/run - ship-check on throwaway repos: ready repo, dirty tree, version bumps (patch, minor, major, 0.x breaking), dist sums.
+cd "$(dirname "$0")/.." || exit 2
+S=$PWD/scripts/ship-check bad=0
+chk() { local n=$1; shift; "$@" > /dev/null 2>&1 || { echo "FAIL $n"; bad=$((bad + 1)); }; }
+w=$(mktemp -d)
+mk() { mkdir -p "$w/$1" && cd "$w/$1" && git init -q . && git config user.email t@t && git config user.name t
+	printf '# t\n' > README.md; printf 'MIT\n' > LICENSE
+	for s in run test check; do printf '#!/bin/sh\nexit 0\n' > $s; chmod +x $s; done
+	git add . && git commit -qm "feat: first"; }
+c() { echo "$RANDOM" >> README.md; git commit -qam "$1"; }
+mk a
+chk first-ok "$S" .
+chk first-next grep -q 'next v0.1.0' <("$S" .)
+git tag v1.2.3
+c "fix: x"; chk patch grep -q 'next v1.2.4' <("$S" .)
+c "feat: y"; chk minor grep -q 'next v1.3.0' <("$S" .)
+c "refactor!: z"; chk major grep -q 'next v2.0.0' <("$S" .)
+mk b; git tag v0.4.1; c "feat!: z"; chk zero-breaking grep -q 'next v0.5.0' <("$S" .)
+mk c; echo x >> README.md
+chk dirty-exit1 test "$("$S" . > /dev/null; echo $?)" = 1
+chk dirty-says grep -q 'FAIL uncommitted' <("$S" .)
+mk d; git rm -q run; git commit -qm "fix: drop run"
+chk noscript grep -q 'FAIL no executable ./run' <("$S" .)
+mk e; mkdir dist; echo bin > dist/a.tar.gz; git add dist; git commit -qm "chore: dist"
+chk nosums grep -q 'SHA256SUMS' <("$S" .)
+(cd dist && sha256sum a.tar.gz > SHA256SUMS); git add dist; git commit -qm "chore: sums"
+chk sums-ok "$S" .
+chk usage test "$("$S" /no/such 2> /dev/null; echo $?)" = 2
+[ "$bad" = 0 ] || { echo "$bad test(s) failed"; exit 1; }

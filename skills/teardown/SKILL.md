@@ -4,7 +4,7 @@ description: "Take a product, app, site, repo or tool apart to learn how it is b
 metadata:
   priority: "2"
   tags: "#thirdparties #research #design #dev #business #domain-thinking"
-  requires: "skill:rea skill:which-license ?cmd:rg ?cmd:tokei|cloc ?cmd:jq"
+  requires: "skill:rea skill:which-license cmd:bash ?cmd:rg ?cmd:tokei|cloc ?cmd:jq"
 ---
 
 # teardown
@@ -23,7 +23,7 @@ what to build from the result is `workflow (vibemix)`; this skill is the walk in
 3. **Map the structure.** Parts and how they talk: modules, processes, data stores, protocols, build steps. For a
    repo on this machine start from its graph (`graphify-sync REPO`, then `query_graph` / `god_nodes` with
    `project_path`), not from `ls`. One small diagram or one table; every box is something seen, not guessed.
-4. **Put numbers on it.** Lines of code per language, dependency count, binary or bundle size, cold start, memory,
+4. **Put numbers on it** (`scripts/teardown-numbers DIR` prints the table for a repo on disk, every row marked measured). Lines of code per language, dependency count, binary or bundle size, cold start, memory,
    build time, test count, release cadence. Measure on this machine when it can be run (`code (bench)`: median and
    spread); mark every number measured, read from a doc, or estimated (`rules (knows-unknowns)`).
 5. **Business and people.** Who pays, for what, how much; licence; who maintains it and how many; what the 1-2 star
@@ -41,6 +41,18 @@ what to build from the result is `workflow (vibemix)`; this skill is the walk in
 - Findings are claims with a source (file:line, URL, command and its output). A thing read in one place and
   contradicted in another is reported as both.
 - Private or personal material found on the way stays out of the report.
+
+## Worked example (numbers, 2026-12-06)
+
+`teardown-numbers` over a 1431-file tree of his config prints files, lines per extension, dependencies per manifest, test
+files, commits, authors, first and last commit and commits a month in one call; the table goes into the report as is, and
+the rows it cannot fill say n/a. A teardown with no such table is an opinion.
+
+## Stop rule
+
+Stop when the question has an answer in the Verdict, each Steal / Avoid / Gap item has a source, and the cheapest
+experiment is named. More than about two hours of reading without a new finding means the question was too wide: narrow
+it and say so in the report.
 
 ## Report
 

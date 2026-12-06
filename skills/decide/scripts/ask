@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# ask - write a careful decision to questions.md without blocking: one line per topic, extended instead of repeated.
+#
+# usage:
+#   ask add TOPIC "question" -o "option A; option B" -r "recommendation" -d "safe default meanwhile"
+#   ask list [-a]       open questions (all with -a, incl. answered)
+#   ask answer TOPIC "the answer"   mark the topic answered (the line moves under "## Answered")
+# File: $QUESTIONS, else questions.md at the git root, else ./questions.md. A topic is a single word or hyphenated name.
+# A second `add` for a known topic does not make a second line: it appends "| also: QUESTION" to the first.
+# Line format: - [TOPIC] QUESTION | options: ... | recommend: ... | default: ... | DATE
+# Exit: 0 done, 2 bad usage or unknown topic.
+set -u
+die() { echo "ask: $*" >&2; exit 2; }
+f=${QUESTIONS:-$(git rev-parse --show-toplevel 2> /dev/null || pwd)/questions.md}
+[ -f "$f" ] || printf '# questions\n\n## Open\n\n## Answered\n' > "$f"
+cmd=${1:-}; shift 2> /dev/null || true
+case $cmd in
+add)
+	[ $# -ge 2 ] || die 'usage: ask add TOPIC "question" -o OPTIONS -r RECOMMENDATION -d DEFAULT'
+	topic=$1 q=$2; shift 2
+	case $topic in *[!A-Za-z0-9_-]*|'') die "topic must be one word (letters, digits, - _)" ;; esac
+	o='' r='' d=''
+	while getopts o:r:d: x; do case $x in o) o=$OPTARG ;; r) r=$OPTARG ;; d) d=$OPTARG ;; *) exit 2 ;; esac; done
+	[ -n "$r" ] || die "a recommendation is required (-r): recommendation first"
+	[ -n "$d" ] || die "a safe default is required (-d): work goes on with it"
+	if awk -v t="[$topic]" '/^## Open/{o=1;next} /^## /{o=0} o && index($0, "- " t) == 1 {f=1} END{exit !f}' "$f"; then
+		tmp=$(mktemp)
+		awk -v t="[$topic]" -v q="$q" '/^## Open/{o=1} /^## Answered/{o=0} o && index($0, "- " t) == 1 && !d { $0 = $0 " | also: " q; d = 1 } {print}' "$f" > "$tmp" && mv "$tmp" "$f"
+		echo "extended [$topic]"
+	else
+		line="- [$topic] $q"
+		[ -n "$o" ] && line="$line | options: $o"
+		line="$line | recommend: $r | default: $d | $(date +%F)"
+		tmp=$(mktemp)
+		awk -v l="$line" '{print} /^## Open/ && !d {print ""; print l; d = 1}' "$f" | cat -s > "$tmp" && mv "$tmp" "$f"
+		echo "added [$topic]"
+	fi
+	;;
+list)
+	if [ "${1:-}" = -a ]; then grep -E '^- \[' "$f"; else awk '/^## Open/{o=1;next} /^## /{o=0} o && /^- \[/' "$f"; fi
+	;;
+answer)
+	[ $# -eq 2 ] || die 'usage: ask answer TOPIC "the answer"'
+	line=$(awk -v t="[$1]" '/^## Open/{o=1;next} /^## /{o=0} o && index($0, "- " t) == 1' "$f" | head -1)
+	[ -n "$line" ] || die "no open topic $1"
+	tmp=$(mktemp)
+	awk -v t="$line" -v a="$line -> answered $(date +%F): $2" '$0 == t { next } {print} /^## Answered/ {print ""; print a}' "$f" | cat -s > "$tmp" && mv "$tmp" "$f"
+	echo "answered [$1]"
+	;;
+-h | --help | '') awk 'NR==1{next} /^#/{sub(/^# ?/,"");print;next} {exit}' "$0"; [ -z "$cmd" ] && exit 2; exit 0 ;;
+*) die "unknown command $cmd" ;;
+esac

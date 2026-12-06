@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# teardown-numbers - the Numbers table of a teardown report for a repo on disk, every row marked "measured".
+#
+# usage: teardown-numbers [DIR]
+# Prints a markdown table: files, lines of code per language (tokei or cloc when installed, else a file-extension count),
+#   direct dependencies per manifest (Cargo.toml, package.json, go.mod, requirements.txt), test files, commits, authors,
+#   first and last commit date, tags, commits per month over the last year. Reads only; runs nothing from DIR.
+# Rows that cannot be measured say "n/a", never a guess. Dot dirs, node_modules, target, build and vendor are skipped.
+# Exit: 0 table printed, 2 bad usage.
+set -u
+[ "${1:-}" = -h ] && { awk 'NR==1{next} /^#/{sub(/^# ?/,"");print;next} {exit}' "$0"; exit 0; }
+dir=${1:-.}
+[ -d "$dir" ] || { echo "teardown-numbers: $dir is not a directory" >&2; exit 2; }
+cd "$dir" || exit 2
+row() { printf '| %s | %s | measured |\n' "$1" "$2"; }
+files() { find . \( -path './.*' -o -name node_modules -o -name target -o -name build -o -name vendor \) -prune -o -type f -print; }
+echo '| number | value | how |'
+echo '|---|---|---|'
+row files "$(files | wc -l)"
+if command -v tokei > /dev/null 2>&1; then
+	row "lines of code" "$(tokei -o json . 2> /dev/null | python3 -I -c 'import json,sys; d=json.load(sys.stdin); print(sum(v.get("code",0) for k,v in d.items() if k!="Total"))' 2> /dev/null || echo n/a) (tokei)"
+else
+	for ext in c h cpp rs py sh go js ts; do
+		n=$(files | grep -E "\.$ext$" | tr '\n' '\0' | xargs -0 cat 2> /dev/null | wc -l)
+		[ "$n" -gt 0 ] && row "lines .$ext" "$n (wc -l, comments and blanks included)"
+	done
+fi
+deps() {	# deps FILE KIND
+	case $2 in
+	cargo) awk '/^\[(dependencies|dev-dependencies|build-dependencies)\]/{on=1;next} /^\[/{on=0} on&&/^[A-Za-z0-9_-]+ *=/{n++} END{print n+0}' "$1" ;;
+	npm) python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(len(d.get("dependencies",{}))+len(d.get("devDependencies",{})))' "$1" 2> /dev/null || echo n/a ;;
+	go) awk '/^require \(/{on=1;next} /^\)/{on=0} on{n++} /^require [^(]/{n++} END{print n+0}' "$1" ;;
+	req) grep -cE '^[A-Za-z0-9]' "$1" ;;
+	esac
+}
+while IFS= read -r f; do
+	case ${f##*/} in
+	Cargo.toml) row "dependencies $f" "$(deps "$f" cargo)" ;;
+	package.json) row "dependencies $f" "$(deps "$f" npm)" ;;
+	go.mod) row "dependencies $f" "$(deps "$f" go)" ;;
+	requirements.txt) row "dependencies $f" "$(deps "$f" req)" ;;
+	esac
+done < <(files | sed "s|^\./||")
+row "test files" "$(files | grep -ciE '(^|/)(tests?|spec)/|(_test|\.test|\.spec|test_[^/]*)\.[a-z]+$|\.bats$')"
+if git rev-parse --git-dir > /dev/null 2>&1; then
+	row commits "$(git rev-list --count HEAD 2> /dev/null || echo n/a)"
+	row authors "$(git log --format=%an | sort -u | wc -l)"
+	row "first commit" "$(git log --reverse --format=%as 2> /dev/null | head -1)"
+	row "last commit" "$(git log -1 --format=%as 2> /dev/null)"
+	row tags "$(git tag | wc -l)"
+	row "commits, last 12 months" "$(git rev-list --count --since='12 months ago' HEAD 2> /dev/null || echo n/a) (about $(( $(git rev-list --count --since='12 months ago' HEAD 2> /dev/null || echo 0) / 12 )) a month)"
+else
+	row "history" "n/a (not a git repo)"
+fi

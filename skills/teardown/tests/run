@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# tests/run - teardown-numbers on a small repo with known counts.
+cd "$(dirname "$0")/.." || exit 2
+T=$PWD/scripts/teardown-numbers bad=0
+chk() { local n=$1; shift; "$@" > /dev/null 2>&1 || { echo "FAIL $n"; bad=$((bad + 1)); }; }
+w=$(mktemp -d) && cd "$w" && git init -q . && git config user.email t@t && git config user.name t
+mkdir -p src tests node_modules/x
+printf 'int a;\nint b;\nint c;\n' > src/a.c
+printf 'x\n' > node_modules/x/skip.c
+printf 'ok\n' > tests/t_one.sh
+printf '[package]\nname="x"\n[dependencies]\nserde = "1"\nrand = "0.8"\n[dev-dependencies]\ncriterion = "0.5"\n' > Cargo.toml
+printf '{"dependencies":{"a":"1","b":"2"},"devDependencies":{"c":"3"}}\n' > package.json
+printf 'requests\n# c\nnumpy\n' > requirements.txt
+git add . && git commit -qm one && git tag v1 && git commit -q --allow-empty -m two
+chk header grep -q '^| number | value | how |' <("$T" .)
+chk files grep -q '| files | 5 |' <("$T" .)
+chk skip-nm test "$("$T" . | grep -c 'skip')" = 0
+chk loc-c grep -qE 'lines (of code|\.c) \| (3 |[0-9]+ \(tokei)' <("$T" .)
+chk cargo grep -q 'dependencies Cargo.toml | 3 |' <("$T" .)
+chk npm grep -q "dependencies package.json | 3 |" <("$T" .)
+chk req grep -q 'requirements.txt | 2 |' <("$T" .)
+chk tests grep -q '| test files | 1 |' <("$T" .)
+chk commits grep -q '| commits | 2 |' <("$T" .)
+chk authors grep -q '| authors | 1 |' <("$T" .)
+chk tags grep -q '| tags | 1 |' <("$T" .)
+chk measured test "$("$T" . | grep -c 'measured')" -ge 8
+d=$(mktemp -d); echo 'int z;' > "$d/z.c"
+chk nogit grep -q 'n/a (not a git repo)' <("$T" "$d")
+chk usage test "$("$T" /no/such 2> /dev/null; echo $?)" = 2
+[ "$bad" = 0 ] || { echo "$bad test(s) failed"; exit 1; }

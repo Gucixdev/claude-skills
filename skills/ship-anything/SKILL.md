@@ -4,7 +4,7 @@ description: Release and package for others - smallest shippable version, releas
 metadata:
   priority: "2"
   tags: "#ship #release #publishing #business #dev #pack #build #linux #domain-publishing"
-  requires: "skill:rules skill:conventions ?cmd:gh skill:code skill:code ?cmd:podman|docker ?cmd:flatpak-builder ?cmd:makepkg"
+  requires: "skill:rules skill:conventions cmd:bash ?cmd:gh skill:code skill:code ?cmd:podman|docker ?cmd:flatpak-builder ?cmd:makepkg"
 ---
 
 # ship-anything
@@ -16,6 +16,10 @@ left out goes in the README's status section, not into the release.
 
 ## Checklist
 
+Step 0 is `scripts/ship-check [DIR]`: it prints OK, WARN or FAIL for a clean tree, README, LICENSE, the `run`, `test`,
+`check` scripts, the last tag, the commits since it and the next version (`next v1.3.0`), and for `dist/` a
+`SHA256SUMS`. Exit 1 on any FAIL; a release is not cut until it exits 0. It changes nothing.
+
 1. `./test` green on a clean checkout; `./check` clean.
 2. `publish-anything`: `publish-check -H` clean (secrets, identity, paths, filler) over everything since the last release.
 3. Version from the commits since the last tag: any `!`/`BREAKING CHANGE` - major, any `feat` - minor, else patch
@@ -25,6 +29,14 @@ left out goes in the README's status section, not into the release.
 6. `gh release create vX.Y.Z dist/* --title vX.Y.Z --notes-file NOTES.md`.
 7. Download the release assets on a clean container, check `SHA256SUMS`, run the README example.
 8. Tell someone: the repo's README, his GitHub profile, the place the users are (AUR comments, a forum, Steam page).
+
+## Numbers and stop rule
+
+- Version: breaking (`!` or `BREAKING CHANGE`) is major (minor before 1.0), any `feat` is minor, otherwise patch; the
+  script computes it from Conventional Commits, so a wrong bump means a wrong commit subject.
+- Smallest set of artifacts: one per audience (a tarball, a PKGBUILD, a flatpak), more only when someone asked.
+- Done when: `ship-check` exits 0, the assets were downloaded and run on a clean container, and one place where users are
+  was told. Not before; not much after (no polishing a release nobody has installed).
 
 ## Across releases
 

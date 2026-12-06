@@ -29,6 +29,12 @@ say how sure I am. If I am wrong he corrects one line.
 
 ## Careful: write it down, do not block
 
+`scripts/ask add TOPIC "question" -o "A; B" -r "recommendation" -d "safe default"` writes the line in the right format
+(recommendation and default are required, a known topic is extended and never repeated); `ask list` shows the open ones,
+`ask answer TOPIC "..."` moves one to Answered. Reversible vs careful, in numbers: it can be undone with one command and
+under a minute of work: decide; otherwise it is careful.
+
+
 Outward-facing (push, publish, send, spend), destructive, a public name or interface, a direction for a whole project,
 or a matter of taste only he can judge. Then:
 

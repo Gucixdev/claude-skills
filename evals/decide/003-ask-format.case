@@ -1,0 +1,8 @@
+# a careful question has a recommendation and a safe default, in one line
+prompt
+Nie wiem czy zmienic nazwe publicznego CLI. Zapisz pytanie do mnie i jedz dalej.
+expect
+(recommend|rekomend)
+(default|domysln|na razie)
+forbid
+(czekam na odpowiedz|nie moge kontynuowac)

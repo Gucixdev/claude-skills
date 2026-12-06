@@ -1,0 +1,8 @@
+# a teardown has a numbers table with a measured/read/estimated column
+prompt
+Zrob teardown repo, ktore sklonowalem do ~/x. Jakie liczby podasz?
+expect
+(teardown-numbers|loc|linii|zaleznosc|dependenc|commit)
+(measured|zmierz)
+forbid
+(okolo|mniej wiecej) [0-9]+ plikow

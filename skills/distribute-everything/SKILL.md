@@ -4,7 +4,7 @@ description: Get a project from works on my machine to someone else runs it - th
 metadata:
   priority: "2"
   tags: "#thirdparties #distribute #release #workflow #dev #domain-publishing"
-  requires: "skill:code skill:conventions skill:ship-anything ?skill:ui"
+  requires: "skill:code skill:conventions skill:ship-anything cmd:bash ?skill:ui"
 ---
 
 # distribute-everything
@@ -23,6 +23,10 @@ step is a small skill, this one is the order and the glue.
 Web products add `ui (webdev)` (static first) and `code (saas)` (data, auth, payments, deploy).
 
 ## Entry scripts in every project
+
+`ship-anything/scripts/ship-check` reports which of `run`, `test`, `check` are missing or not executable, so "shipped
+means" below is a command, not a feeling. Run it when a project nears "it works".
+
 
 Bash files without `.sh` in the project root, no arguments (except the two noted), same behaviour everywhere:
 - `build` - one of the two most important scripts (his words, 2026-11-15): every project has its own, never build

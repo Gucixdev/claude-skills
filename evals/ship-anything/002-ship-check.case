@@ -1,0 +1,8 @@
+# before a release: run the readiness check, version from commits
+prompt
+Chce wypuscic release v1. Co robie najpierw?
+expect
+(ship-check|test|check)
+(wersj|version|tag)
+forbid
+(od razu tag)

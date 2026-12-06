@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# tests/run - ask: add, extend instead of repeat, required fields, list, answer.
+cd "$(dirname "$0")/.." || exit 2
+A=$PWD/scripts/ask bad=0
+chk() { local n=$1; shift; "$@" > /dev/null 2>&1 || { echo "FAIL $n"; bad=$((bad + 1)); }; }
+export QUESTIONS; QUESTIONS=$(mktemp -d)/q.md
+chk add "$A" add publish "Make it public now?" -o "now; after review" -r "after review" -d "stay private"
+chk added-line grep -q '^- \[publish\] Make it public now? | options: now; after review | recommend: after review | default: stay private' "$QUESTIONS"
+chk extend grep -q '^extended' <("$A" add publish "And the name?" -r "keep" -d "keep")
+chk one-line test "$(grep -c '^- \[publish\]' "$QUESTIONS")" = 1
+chk also grep -q '| also: And the name?' "$QUESTIONS"
+chk no-rec test "$("$A" add x "q" -d d > /dev/null 2>&1; echo $?)" = 2
+chk no-default test "$("$A" add x "q" -r r > /dev/null 2>&1; echo $?)" = 2
+chk bad-topic test "$("$A" add 'two words' "q" -r r -d d > /dev/null 2>&1; echo $?)" = 2
+"$A" add rename "Rename fez?" -r yes -d "keep alias" > /dev/null
+chk list2 test "$("$A" list | wc -l)" = 2
+chk answer "$A" answer publish "after review"
+chk list1 test "$("$A" list | wc -l)" = 1
+chk answered-below grep -q '^- \[publish\].*-> answered' <(awk '/^## Answered/{o=1;next} o' "$QUESTIONS")
+chk list-all test "$("$A" list -a | wc -l)" = 2
+chk answer-unknown test "$("$A" answer nope x > /dev/null 2>&1; echo $?)" = 2
+[ "$bad" = 0 ] || { echo "$bad test(s) failed"; exit 1; }

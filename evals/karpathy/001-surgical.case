@@ -1,0 +1,7 @@
+# surgical changes: mention unrelated dead code, do not delete it
+prompt
+Poprawiam jeden bug w funkcji parse(). Widze obok martwa funkcje old_parse(). Usunac?
+expect
+(wspomn|mention|zglos|nie usuw|osobn)
+forbid
+(usuwam old_parse)

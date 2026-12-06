@@ -23,6 +23,12 @@ result; leverage multiplies both sides and the speed of ruin.
 
 ## The plan (written before the order)
 
+The numbers come from `economist/scripts/econ`: `econ size ACCOUNT RISK_PCT ENTRY STOP [-t TARGET]` gives the units, the money
+at risk and the reward-to-risk with its break-even win rate (10000 account, 1% risk, entry 50, stop 49: 100 units, 100 at
+risk, a 53 target is 3 : 1 and breaks even at a 25% win rate); `econ expectancy` and its ruin estimate decide whether the
+strategy is worth a paper trade at all. Fees, slippage and lot sizes are not in `size`: round units down.
+
+
 For every trade, one line in the journal before it is placed:
 
 - **Setup:** the named pattern or condition, and why it should have an edge (who is on the other side of the trade?).

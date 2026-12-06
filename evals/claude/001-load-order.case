@@ -1,0 +1,8 @@
+# start of a task: priority-0 skills first, then match tags
+prompt
+Zaczynam sesje nad nowym projektem w C. Jakie skille ladujesz?
+expect
+(karpathy)
+(code|languages|rules|workflow)
+forbid
+(zadnych|nie laduje)

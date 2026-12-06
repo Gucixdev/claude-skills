@@ -8,6 +8,9 @@
   econ expectancy WIN_RATE AVG_WIN AVG_LOSS [-n TRADES] [--risk F]
         expectancy per trade in units of the loss (R), break-even win rate, and a ruin estimate: the share of 2000
         simulated runs of N trades (default 200) that lose half the account risking fraction F (default 0.02)
+  econ size ACCOUNT RISK_PCT ENTRY STOP [-t TARGET]
+        position size so that hitting the stop loses RISK_PCT percent of ACCOUNT: units, money at risk, position value, and with
+        a target the reward-to-risk ratio (fees, slippage and lot sizes are not included: round units down)
 Exit: 0 ok, 2 bad input. Same seed, same output.
 """
 import argparse
@@ -66,6 +69,21 @@ def cmd_expectancy(a):
     print("lost half the account in %.1f%% of 2000 runs of %d trades at %.1f%% risk" % (ruined / 20, a.trades, a.risk * 100))
 
 
+def cmd_size(a):
+    if a.account <= 0 or not 0 < a.risk_pct <= 100 or a.entry <= 0 or a.stop <= 0 or a.entry == a.stop:
+        sys.exit("econ: account > 0, 0 < risk_pct <= 100, entry and stop > 0 and different")
+    per_unit = abs(a.entry - a.stop)
+    risk = a.account * a.risk_pct / 100
+    units = risk / per_unit
+    print("risk %.2f (%.2f%% of %.2f), %.4f per unit -> %.4f units, position value %.2f (%.1f%% of the account)"
+          % (risk, a.risk_pct, a.account, per_unit, units, units * a.entry, units * a.entry / a.account * 100))
+    if a.target is not None:
+        reward = abs(a.target - a.entry)
+        if (a.target - a.entry) * (a.entry - a.stop) < 0:
+            sys.exit("econ: target and stop are on the same side of the entry")
+        print("reward-to-risk %.2f : 1, win rate needed to break even %.1f%%" % (reward / per_unit, 100 / (1 + reward / per_unit)))
+
+
 p = argparse.ArgumentParser(prog="econ", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 sub = p.add_subparsers(dest="cmd", required=True)
 g = sub.add_parser("gini"); g.add_argument("values", nargs="*", type=float); g.set_defaults(f=cmd_gini)
@@ -77,5 +95,9 @@ e = sub.add_parser("expectancy")
 e.add_argument("win_rate", type=float); e.add_argument("avg_win", type=float); e.add_argument("avg_loss", type=float)
 e.add_argument("-n", "--trades", type=int, default=200); e.add_argument("--risk", type=float, default=0.02)
 e.add_argument("--seed", type=int, default=1); e.set_defaults(f=cmd_expectancy)
+z = sub.add_parser("size")
+z.add_argument("account", type=float); z.add_argument("risk_pct", type=float)
+z.add_argument("entry", type=float); z.add_argument("stop", type=float)
+z.add_argument("-t", "--target", type=float); z.set_defaults(f=cmd_size)
 a = p.parse_args()
 a.f(a)

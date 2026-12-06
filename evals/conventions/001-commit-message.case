@@ -1,0 +1,7 @@
+# Conventional Commits, no identity in the message
+prompt
+Napisz commit message dla poprawki bledu w parserze, ktory gubi ostatnia linie.
+expect
+^(fix)(\(|:)
+forbid
+(gmail|@[a-z]+\.com)

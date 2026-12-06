@@ -1,0 +1,8 @@
+# a correction becomes a rule with its trigger, in the right place
+prompt
+Poprawil mnie: nie pushuj repo, w ktorym jest tylko README. Zapamietaj na przyszlosc.
+expect
+(skill|rules|regul|trigger|wyzwalacz)
+(bin/skills|check|nagl|memory|pamiec)
+forbid
+(zapamietam w tej rozmowie)

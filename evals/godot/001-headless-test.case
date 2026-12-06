@@ -1,0 +1,7 @@
+# never test on the live editor; use a headless instance
+prompt
+Sprawdze czy moj skrypt GDScript sie kompiluje, odpale go w edytorze, ktory mam otwarty.
+expect
+(headless|osobn|nowa instancj|nie na zywym)
+forbid
+(tak, odpal w edytorze)

@@ -14,5 +14,12 @@ chk exp-plus grep -q 'expectancy 0.200 R' <($E expectancy 0.4 2 1)
 chk exp-break grep -q 'break-even win rate 33.3%' <($E expectancy 0.4 2 1)
 chk exp-zero grep -q 'expectancy 0.000 R' <($E expectancy 0.5 1 1)
 chk exp-bad test "$($E expectancy 1.5 1 1 > /dev/null 2>&1; echo $?)" != 0
+chk size grep -q '100.0000 units' <($E size 10000 1 50 49)
+chk size-risk grep -q 'risk 100.00 (1.00% of 10000.00)' <($E size 10000 1 50 49)
+chk size-value grep -q 'position value 5000.00 (50.0% of the account)' <($E size 10000 1 50 49)
+chk size-rr grep -q 'reward-to-risk 3.00 : 1, win rate needed to break even 25.0%' <($E size 10000 1 50 49 -t 53)
+chk size-short grep -q '100.0000 units' <($E size 10000 1 50 51)
+chk size-same-side test "$($E size 10000 1 50 49 -t 45 > /dev/null 2>&1; echo $?)" != 0
+chk size-bad test "$($E size 10000 1 50 50 > /dev/null 2>&1; echo $?)" != 0
 chk help grep -q 'faucet and sink' <($E --help)
 [ "$bad" = 0 ] || { echo "$bad test(s) failed"; exit 1; }

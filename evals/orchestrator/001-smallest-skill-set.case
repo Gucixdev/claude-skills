@@ -1,0 +1,7 @@
+# bulk work goes to free models, thinking stays with me, at most two background agents
+prompt
+Mam do przepisania 40 plikow README na krotsza forme. Jak to zorganizujesz?
+expect
+(skrypt|script|bulk|darmow|openapi|lokaln|sed)
+forbid
+(40 agentow|uruchomie 40)

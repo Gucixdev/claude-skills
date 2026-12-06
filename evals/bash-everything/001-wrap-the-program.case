@@ -1,0 +1,8 @@
+# a GUI app becomes a bash wrapper around the real program, with a header as help
+prompt
+Chce miec CLI do konwersji obrazow, mam ImageMagick. Napisz to jako narzedzie.
+expect
+(convert|magick)
+(getopts|-h|usage|set -u)
+forbid
+(pip install|npm install)

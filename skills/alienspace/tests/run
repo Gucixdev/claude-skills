@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# tests/run - alien-queries: every place per phrase, encoding, several phrases, bad usage.
+cd "$(dirname "$0")/.." || exit 2
+Q=$PWD/scripts/alien-queries bad=0
+chk() { local n=$1; shift; "$@" > /dev/null 2>&1 || { echo "FAIL $n"; bad=$((bad + 1)); }; }
+out=$("$Q" "lossless model compressor")
+chk eleven test "$(printf '%s\n' "$out" | wc -l)" = 10
+chk arxiv grep -q 'arxiv.org/search/?query=%22lossless+model+compressor%22' <<< "$out"
+chk scholar grep -q 'allintitle%3A+%22lossless' <<< "$out"
+chk github grep -q 'github.com/search?q=lossless+model+compressor&type=code' <<< "$out"
+chk negative grep -q 'negative: we tried' <<< "$out"
+chk own-repos grep -q '^own repos' <<< "$out"
+chk two-phrases test "$("$Q" "a b" "c d" | wc -l)" = 20
+chk encode grep -q 'q=a%26b' <("$Q" "a&b")
+chk tabs test "$(printf '%s\n' "$out" | awk -F'\t' 'NF != 3' | wc -l)" = 0
+chk usage test "$("$Q" > /dev/null 2>&1; echo $?)" = 2
+chk empty test "$("$Q" "" > /dev/null 2>&1; echo $?)" = 2
+[ "$bad" = 0 ] || { echo "$bad test(s) failed"; exit 1; }

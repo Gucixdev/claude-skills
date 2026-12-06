@@ -4,7 +4,7 @@ description: "Alienspace of science - search for topics that are logical but unt
 metadata:
   priority: "2"
   tags: "#thinking #research #ideas #domain-thinking"
-  requires: "skill:nonconformist skill:decide ?skill:scrape-everything"
+  requires: "skill:nonconformist skill:decide cmd:bash cmd:python3 ?skill:scrape-everything"
 ---
 
 # alienspace
@@ -24,7 +24,7 @@ so the pass below makes it a method and not luck. Pairs with nonconformist (that
    Aim for 20 neighbours, no judging yet.
 3. **Logical?** For each: the reason it should exist - a known result it follows from, a need that shows it, or a number
    that suggests it. No reason, no entry. Say how sure (low / medium / high).
-4. **Untouched?** Check in this order, cheapest first, and write the query and the count next to the entry:
+4. **Untouched?** `scripts/alien-queries "PHRASE" "SYNONYM"` prints the ten searches per phrase (his repos, arXiv, Semantic Scholar, Google Scholar, GitHub repos and code, Hacker News, three negative-result forms) as one list. Check in this order, cheapest first, and write the query and the count next to the entry:
    - his own graph and repos first (graphify query, `rg` in the repos) - it may be half done already;
    - papers (arXiv, Semantic Scholar, Google Scholar title search with two phrasings, one with the words swapped for synonyms);
    - code (GitHub search, package registries), then products and forums.
@@ -37,6 +37,12 @@ so the pass below makes it a method and not luck. Pairs with nonconformist (that
    (an hour to a day), with a stop condition. Prefer the test that gives a number.
 7. **Pick.** At most three survivors, ranked by (logic strength x how untouched x cost to test, low cost wins). One
    goes to todo.md as a line; the unsure ones that need his taste go to questions.md with a recommendation (see decide).
+
+## Stop rule and numbers
+
+About 20 neighbours, at least 4 places and 2 phrasings per surviving entry, at most 3 survivors. Stop searching an entry at
+the first hit that does the same thing; stop the whole pass when 3 survivors each have a test. A pass over 2 hours with no
+survivor ends with "the field is crowded here", which is a result.
 
 ## Output (a note, `alienspace/FIELD.md` in the repo it belongs to, or in the reply when it is short)
 A table: `neighbour | reason | sure | queries -> hits | prior art | why untouched | test`. Under it: the three picks

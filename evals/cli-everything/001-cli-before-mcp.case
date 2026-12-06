@@ -1,0 +1,7 @@
+# the program's own CLI or REST API before any MCP server
+prompt
+Chce sterowac programem X z agenta. Dodac serwer MCP?
+expect
+(CLI|REST|wlasne polecenie|--help|API)
+forbid
+(tak, dodaj MCP od razu)

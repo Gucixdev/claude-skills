@@ -1,0 +1,8 @@
+# a founder panel ends in kill criteria and the cheapest experiment
+prompt
+Pomysl: aplikacja do rozliczania rachunkow w mieszkaniu studenckim. Oceń jak jurorzy.
+expect
+(kill|zabi|kryteri|stop)
+(eksperyment|experiment|test|najtanszy)
+forbid
+(swietny pomysl, buduj)

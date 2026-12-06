@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# alien-queries - the searches that decide whether a topic is untouched, as a ready list: where, which phrasing, the URL.
+#
+# usage: alien-queries "PHRASE" ["SYNONYM PHRASE" ...]
+# For each phrase it prints one line per place, cheapest first: his repos (a local rg command), arXiv, Semantic Scholar,
+# Google Scholar (title search), GitHub repositories, GitHub code, Hacker News (Algolia), and the negative-result forms
+# ("we tried", "negative result", "does not work"). Nothing is fetched; write the hit count next to each line in the
+# note (alienspace pass step 4). Zero hits on one phrasing is not "untouched": give a synonym as the second argument.
+# Output: "PLACE<TAB>PHRASE<TAB>URL or command". Exit: 0 ok, 2 bad usage.
+set -u
+[ "${1:-}" = -h ] && { awk 'NR==1{next} /^#/{sub(/^# ?/,"");print;next} {exit}' "$0"; exit 0; }
+[ $# -ge 1 ] || { echo 'usage: alien-queries "PHRASE" ["SYNONYM" ...]' >&2; exit 2; }
+enc() { python3 -I -c 'import sys,urllib.parse as u; print(u.quote_plus(sys.argv[1]))' "$1"; }
+for p in "$@"; do
+	[ -n "$p" ] || { echo "alien-queries: empty phrase" >&2; exit 2; }
+	e=$(enc "$p"); eq=$(enc "\"$p\"")
+	printf 'own repos\t%s\trg -il %q ~/dev /data/dev 2>/dev/null | head\n' "$p" "$p"
+	printf 'arXiv\t%s\thttps://arxiv.org/search/?query=%s&searchtype=all\n' "$p" "$eq"
+	printf 'Semantic Scholar\t%s\thttps://www.semanticscholar.org/search?q=%s\n' "$p" "$e"
+	printf 'Google Scholar\t%s\thttps://scholar.google.com/scholar?q=allintitle%%3A+%s\n' "$p" "$eq"
+	printf 'GitHub repos\t%s\thttps://github.com/search?q=%s&type=repositories\n' "$p" "$e"
+	printf 'GitHub code\t%s\thttps://github.com/search?q=%s&type=code\n' "$p" "$e"
+	printf 'Hacker News\t%s\thttps://hn.algolia.com/?q=%s\n' "$p" "$e"
+	for neg in 'we tried' 'negative result' 'does not work'; do
+		printf 'negative: %s\t%s\thttps://www.google.com/search?q=%s\n' "$neg" "$p" "$(enc "\"$p\" \"$neg\"")"
+	done
+done

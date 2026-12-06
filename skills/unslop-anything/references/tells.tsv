@@ -1,0 +1,90 @@
+# The tells that scripts/unslop-check looks for. One row per tell, fields separated by @@ :
+#   id @@ kind @@ strength @@ case @@ regex @@ note
+# kind: prose | code | commit | doc | copy.  strength: s = almost never legitimate, w = often legitimate, judge it.
+# case: i = ignore case, s = exact.  regex: grep -E, UTF-8.  Prose and copy rows run on comment lines of code files.
+# A hit is a pointer, never a verdict: a word that carries a real meaning (robust in statistics) stays. publish-check: ok
+#
+# English prose
+en.opener-sure@@prose@@s@@i@@^\s*(certainly|sure|absolutely|of course|great question|good question)[!,.:]@@chat opener that answers nothing
+en.hope-finds@@prose@@s@@i@@hope (this|that) (e-?mail|message|note) finds you well@@
+en.closing-filler@@prose@@w@@i@@(i hope this helps|hope that helps|let me know if you (have|need)|feel free to (reach out|ask)|don['’]t hesitate to)@@closing filler
+en.todays-world@@prose@@s@@i@@in today['’]s (fast-paced|digital|modern|ever-(changing|evolving)|dynamic|competitive)@@scene-setting opener
+en.delve@@prose@@s@@i@@\b(delve|delves|delving)\b@@
+en.tapestry@@prose@@s@@i@@\b(rich )?tapestry\b@@
+en.testament@@prose@@s@@i@@(a|is a) testament to@@
+en.navigate@@prose@@s@@i@@navigat(e|es|ing) the (complexit|landscape|world|intricac)@@
+en.realm@@prose@@w@@i@@\b(in|within) the realm of\b@@
+en.unlock-power@@prose@@s@@i@@unlock(s|ing)? the (power|potential|full)@@
+en.harness-power@@prose@@s@@i@@harness(es|ing)? the (power|potential)@@
+en.elevate@@prose@@w@@i@@\belevat(e|es|ing) your\b@@
+en.seamless@@prose@@w@@i@@\bseamless(ly)?\b@@
+en.robust@@prose@@w@@i@@\brobust\b@@
+en.leverage@@prose@@w@@i@@\bleverag(e|es|ed|ing)\b@@
+en.hype-words@@prose@@w@@i@@\b(cutting-edge|state-of-the-art|next-generation|game-?changer(s)?|groundbreaking|revolutioni[sz](e|es|ing))\b@@
+en.buzz-words@@prose@@w@@i@@\b(holistic|synerg(y|ies)|paradigm shift|pivotal|paramount)\b@@
+en.filler-adjectives@@prose@@w@@i@@\b(vibrant|bustling|myriad|plethora|multifaceted|intricate)\b@@
+en.underscore@@prose@@w@@i@@\bunderscor(e|es|ed|ing)\b@@
+en.foster@@prose@@w@@i@@\bfoster(s|ing)? (a|an|the|innovation|collaboration|growth)\b@@
+en.important-to-note@@prose@@s@@i@@it['’]?s? (important|worth|crucial) (to )?(note|noting|remember|mention|highlight)@@
+en.note-that@@prose@@w@@i@@^\s*(note that|keep in mind)@@
+en.lets-dive@@prose@@s@@i@@(let['’]s (dive|delve|unpack|explore|break (this|it) down)|\bdive (in|into|deep)\b)@@
+en.heres-the@@prose@@s@@i@@here['’]s (the (thing|kicker|catch|deal|truth)|what|why|how)@@throat-clearing before the point
+en.truth-is@@prose@@w@@i@@(the (uncomfortable |real |honest )?truth is|let me be (clear|honest)|make no mistake|let that sink in)@@
+en.not-just-but@@prose@@s@@i@@((it['’]?s|this is|that['’]?s) not (just|merely|only|simply) [^.;!?]{1,70}(,|;|:| -|—|–) (it['’]?s|but|a|an)|not only [^.;!?]{1,70} but (also )?)@@false contrast: say the second half only
+en.whether-youre@@prose@@w@@i@@whether you['’]re (a|an) [^.]{1,60} or (a|an) @@audience list
+en.conclusion@@prose@@w@@i@@^\s*(in conclusion|in summary|to sum up|to summarize),@@summary that repeats
+en.serves-as@@prose@@w@@i@@\b(serves|stands|acts) as (a|an|the) @@inflated copula: use "is"
+en.adverb-boost@@prose@@w@@i@@\b(incredibly|extremely|truly|deeply|fundamentally|remarkably|undoubtedly)\b@@
+en.em-dash@@prose@@w@@s@@—@@em dash; count per 1000 words with -p
+en.emoji@@prose@@s@@s@@(✅|❌|🚀|✨|💡|🔥|🎯|📌|⚡|🔑|💪|🙌)@@emoji as bullet or emphasis
+en.as-an-ai@@prose@@s@@i@@(as an ai\b|as a language model|i (cannot|can['’]t) (assist|help) with)@@
+# Polish prose
+pl.warto@@prose@@s@@i@@\bwarto (zauważyć|podkreślić|zwrócić uwagę|pamiętać|wspomnieć)@@
+pl.nalezy@@prose@@s@@i@@\bnależy (zauważyć|podkreślić|pamiętać|zwrócić uwagę|zaznaczyć)@@
+pl.dzisiejszy-swiat@@prose@@s@@i@@w dzisiejszym (dynamicznym|szybko zmieniającym się|cyfrowym|nowoczesnym|zglobalizowanym) (świecie|świata)@@
+pl.podsumowujac@@prose@@w@@i@@^\s*(podsumowując|reasumując|w podsumowaniu|na zakończenie)[, ]@@
+pl.kluczowy@@prose@@w@@i@@\bkluczow(y|a|e|ą|ych|ym|ej)\b@@
+pl.zanurz-sie@@prose@@s@@i@@\b(zanurz(my)?|zagłębmy|odkryj(my)?) (się|tajniki|moc|potęgę|świat)@@
+pl.rewolucyjne@@prose@@w@@i@@\b(rewolucjonizuj|przełomow|innowacyjn|rewolucyjn)\w*@@
+pl.nie-tylko-ale@@prose@@s@@i@@nie (tylko|jedynie|wyłącznie) [^.;!?]{1,70}(,|;) (ale|lecz) (także|również|też)@@false contrast
+pl.stanowi-kluczowa@@prose@@w@@i@@(stanowi|pełni) (kluczową|ważną|istotną|fundamentalną)@@
+pl.szeroki-wachlarz@@prose@@w@@i@@((szeroki|bogaty) (wachlarz|zakres)|\bbogactwo\b)@@
+pl.mam-nadzieje@@prose@@s@@i@@(mam nadzieję, że (to|ta|ten) (pomoże|pomogła|pomógł|pomogło)|daj znać,? (czy|jeśli|gdyby)|nie wahaj się|w razie pytań)@@closing filler
+pl.oczywiscie@@prose@@s@@i@@^\s*(oczywiście|świetne pytanie|dobre pytanie|z przyjemnością)[!,.]@@chat opener
+pl.bez-watpienia@@prose@@w@@i@@\b(bez wątpienia|niewątpliwie)\b@@
+pl.kompleksowy@@prose@@w@@i@@\b(holistyczn|kompleksow|wszechstronn)\w+@@
+pl.z-radoscia@@prose@@s@@i@@(z (radością|dumą|ogromną radością) (ogłaszamy|prezentujemy|informujemy)|z wielką przyjemnością)@@
+# Code and comments
+code.narrate@@code@@w@@s@@^\s*(#|//|--)\s*(Initiali[sz]e|Increment|Decrement|Set|Return|Loop|Create|Define|Import|Call|Get|Check if|Iterate|Print)( the| a| an| all)?\b@@comment narrates the line under it
+code.banner@@code@@w@@s@@^\s*(#|//|--|/\*)\s*[-=*#~]{6,}@@banner or section art
+code.todo-vague@@code@@s@@i@@(TODO|FIXME)[: ]+(improve|add error handling|optimi[sz]e|clean ?up|refactor|handle (errors|edge cases))\s*\.?\s*$@@
+code.swallow-py@@code@@s@@s@@^\s*except( [A-Za-z_.]+( as \w+)?)?:\s*(pass|\.\.\.)\s*$@@error swallowed
+code.bare-except@@code@@w@@s@@^\s*except\s*:\s*(#.*)?$@@
+code.swallow-js@@code@@s@@s@@catch\s*(\([^)]*\))?\s*\{\s*\}@@error swallowed
+code.log-emoji@@code@@s@@s@@(print|printf|echo|log(ger)?\.\w+|console\.\w+).*(✅|❌|🚀|✨|⚠️|🎉|💡|🔥)@@
+code.docstring-this@@code@@w@@s@@^\s*("""|''')\s*(This|The) (function|method|class|module) @@docstring restates the name
+code.args-doc@@code@@w@@s@@^\s*(Args|Parameters|Returns):\s*$@@boilerplate section, fine in a real API doc
+code.placeholder@@code@@s@@i@@(your[_ -]?(api[_ -]?)?(key|token)[_ -]?here|lorem ipsum|foo bar baz|your code here|implement (me|this) later)@@
+code.generic-name@@code@@w@@s@@\b(def|fn|func|function|class) +(helper|utils?|manager|handler|processor|do_?stuff|process_?data|handle_?data|main_?logic)\b@@a name that says nothing
+code.numbered-name@@code@@w@@s@@\b(data|result|value|temp|tmp|var|obj|item)[0-9]\b@@
+code.step-comment@@code@@w@@i@@^\s*(#|//)\s*(step|phase) [0-9]+[:.)]@@
+code.history-comment@@code@@w@@i@@^\s*(#|//)\s*(added|changed|fixed|removed|updated) (by|in|on|for) @@git has the history
+# Commit messages
+commit.vague@@commit@@s@@i@@^([a-z]+(\([^)]*\))?!?: )?(update|updates|fix|fixes|change|changes|improve|improvements|tweak|misc|wip|stuff|cleanup)( (code|files?|stuff|things|issues?|bugs?))?\.?$@@says nothing
+commit.enhance@@commit@@w@@i@@^([a-z]+(\([^)]*\))?!?: )?(enhance|streamline|revamp|refine|implement robust|add comprehensive)\b@@
+commit.this-commit@@commit@@s@@i@@^this (commit|pr|pull request|change) (introduces|adds|implements|updates|refactors|fixes)@@
+commit.various@@commit@@w@@i@@\b(various|several|numerous|minor|general) (improvements|fixes|changes|tweaks|updates|enhancements)\b@@
+# Documentation
+doc.heading-emoji@@doc@@s@@s@@^#{1,6} .*(✅|❌|🚀|✨|💡|🔥|🎯|📌|⚡|🔑|📦|📖|🤝|📝|🌟|🎉)@@
+doc.made-with@@doc@@s@@i@@((made|built|crafted) with (❤|love|passion))@@
+doc.contrib-filler@@doc@@w@@i@@(contributions are (always )?welcome|prs welcome|star this repo|give (it|this) a star)@@
+doc.filler-heading@@doc@@w@@i@@^#{1,6} (key features|why choose [^.]*|conclusion|introduction)$@@heading that holds no fact
+doc.bold-lead@@doc@@w@@s@@^\s*[-*] \*\*[^*]{2,40}\*\*[:—–-] @@bold lead-in bullets; judge by density
+doc.check-list@@doc@@s@@s@@^\s*[-*] (✅|✔️|☑️|✓) @@
+doc.callout-emoji@@doc@@w@@s@@^> (💡|⚠️|📝)@@
+# Interface copy, mail, posts
+copy.hype-verb@@copy@@s@@i@@\b(unleash|supercharge|turbocharge|skyrocket|take your [^.]{1,40} to the next level)\b@@
+copy.excited@@copy@@s@@i@@(we['’]re|i['’]m|i am|we are) (so |truly |really )?(excited|thrilled|delighted|proud) to (announce|share|introduce)@@
+copy.error-filler@@copy@@w@@i@@(oops!? something went wrong|something went wrong\.? please try again|we apologi[sz]e for any inconvenience|thank you for your patience)@@error text with no cause and no next step
+copy.journey@@copy@@w@@i@@(join (us|the) (journey|revolution)|embark on|\bjourney (to|of)\b)@@
+copy.sales-phrases@@copy@@w@@i@@\b(seamless experience|world-class|best-in-class|one-stop[- ]shop|end-to-end solution)\b@@

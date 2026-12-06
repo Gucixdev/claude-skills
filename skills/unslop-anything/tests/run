@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# tests/run - the scanner finds the tells in the slop fixtures and nothing in the clean one.
+here=$(dirname "$(readlink -f "$0")")
+chk=$here/../scripts/unslop-check
+fail=0
+t() { # NAME EXPECTED-EXIT ARGS...
+	local name=$1 want=$2; shift 2
+	"$chk" -q "$@" >/dev/null 2>&1; got=$?
+	if [ "$got" = "$want" ]; then echo "ok   $name"; else echo "FAIL $name (exit $got, wanted $want)"; fail=1; fi
+}
+has() { # NAME ID ARGS...
+	local name=$1 id=$2; shift 2
+	"$chk" "$@" 2>&1 | grep -q " $id " && echo "ok   $name" || { echo "FAIL $name (no $id)"; fail=1; }
+}
+t clean-text 0 "$here/clean.md"
+t slop-text 1 "$here/slop.md"
+t slop-code 1 "$here/slop.py"
+for id in en.opener-sure en.todays-world en.delve en.tapestry en.important-to-note en.not-just-but en.lets-dive en.emoji copy.excited pl.warto pl.dzisiejszy-swiat pl.nie-tylko-ale pl.mam-nadzieje doc.heading-emoji doc.check-list; do
+	has "$id" "$id" "$here/slop.md"
+done
+for id in code.swallow-py code.log-emoji code.banner code.narrate code.generic-name code.numbered-name code.docstring-this; do
+	has "$id" "$id" "$here/slop.py"
+done
+printf 'Certainly! Here is the answer.\n' | "$chk" -q >/dev/null 2>&1; [ $? = 1 ] && echo "ok   stdin" || { echo "FAIL stdin"; fail=1; }
+exit $fail

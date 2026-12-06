@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# unslop-check - find the marks of generated filler in text, code comments, docs and commit messages.
+# Reports label:line and changes nothing. The pattern list is ../references/tells.tsv, one row per tell.
+#
+# usage: unslop-check [-s] [-q] [-p] [-k KINDS] [-c N] [-l] [FILE|DIR ...]
+#   FILE|DIR    what to scan; a directory is scanned for text and code files (git-tracked ones inside a repo)
+#   (nothing)   standard input, scanned as prose
+#   -s          strong tells only (almost never legitimate)
+#   -q          counts per tell only, no lines
+#   -p          profile of each prose file: words, dashes, sentence-length spread (numbers, no verdict)
+#   -k KINDS    comma list of prose,code,commit,doc,copy; default by file type
+#   -c N        scan the last N commit messages of the repo in the current directory
+#   -l          list the tells (id, strength, note) and exit
+# exit 0 = no strong tell found, 1 = at least one strong tell, 2 = bad usage
+set -u
+here=$(dirname "$(readlink -f "$0")")
+tells=${UNSLOP_TELLS:-$here/../references/tells.tsv}
+export LC_ALL=C.UTF-8
+only_strong=0 quiet=0 profile=0 kinds="" commits=0 list=0
+while getopts sqpk:c:lh o; do
+	case $o in
+	s) only_strong=1 ;;
+	q) quiet=1 ;;
+	p) profile=1 ;;
+	k) kinds=$OPTARG ;;
+	c) commits=$OPTARG ;;
+	l) list=1 ;;
+	h) awk 'NR>1 && /^#/ {sub(/^# ?/,""); print; next} NR>1 {exit}' "$0"; exit 0 ;;
+	*) exit 2 ;;
+	esac
+done
+shift $((OPTIND - 1))
+[ -r "$tells" ] || { echo "unslop-check: no tell list at $tells" >&2; exit 2; }
+
+rows() { grep -vE '^(#|[[:space:]]*$)' "$tells" | sed 's/@@/\x1f/g'; }
+
+if [ "$list" = 1 ]; then
+	rows | while IFS=$'\x1f' read -r id kind str _ _ note; do printf '%-26s %-6s %s  %s\n' "$id" "$kind" "$str" "$note"; done
+	exit 0
+fi
+
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/unslop.XXXXXX") || exit 2
+trap 'rm -rf "$tmp"' EXIT
+declare -A cnt
+nstrong=0 nweak=0
+
+is_code() {
+	case $1 in
+	*.c | *.h | *.cc | *.cpp | *.hpp | *.py | *.sh | *.bash | *.zsh | *.rs | *.go | *.js | *.ts | *.tsx | *.jsx | *.java | *.rb | *.pl | *.lua | *.el | *.lisp | *.sql | *.mojo | *.gael | *.gd | *.lean | *.jl | *.toml | *.yml | *.yaml) return 0 ;;
+	esac
+	[ -f "$1" ] && [ "$(head -c2 "$1")" = "#!" ]
+}
+is_text() {
+	case $1 in *.md | *.markdown | *.txt | *.rst | *.adoc | *.org | *.tex) return 0 ;; esac
+	case ${1##*/} in *.*) return 1 ;; *) ! is_code "$1" ;; esac
+}
+
+# blank every line that is not prose: fenced code in text, everything but comment lines in code
+blank_fences() { awk '/^[ \t]*(```|~~~)/ {f=!f; print ""; next} f {print ""; next} {print}' "$1"; }
+comments_only() { awk '/^[ \t]*(#|\/\/|\/\*|\*|--|;|%|<!--)/ {print; next} {print ""}' "$1"; }
+
+# scan LABEL FILE KINDS   (KINDS: comma list)
+scan() {
+	local label=$1 file=$2 want=",$3," src id kind str cs re note ci n line
+	blank_fences "$file" >"$tmp/text"
+	if is_code "$file"; then comments_only "$file" >"$tmp/prose"; else cp "$tmp/text" "$tmp/prose"; fi
+	while IFS=$'\x1f' read -r id kind str cs re note; do
+		case $want in *",$kind,"*) ;; *) continue ;; esac
+		[ "$only_strong" = 1 ] && [ "$str" != s ] && continue
+		if [ "$kind" = code ]; then src=$file; else src=$tmp/prose; fi
+		[ "$kind" = commit ] && src=$file
+		ci=""
+		[ "$cs" = i ] && ci="i"
+		while IFS=: read -r n line; do
+			line=${line#"${line%%[![:space:]]*}"}
+			cnt[$id]=$((${cnt[$id]:-0} + 1))
+			if [ "$str" = s ]; then nstrong=$((nstrong + 1)); else nweak=$((nweak + 1)); fi
+			[ "$quiet" = 1 ] || printf '%s:%s: [%s] %s  %s\n' "$label" "$n" "$str" "$id" "${line:0:110}"
+		done < <(grep -nE"$ci" -- "$re" "$src" 2>/dev/null)
+	done < <(rows)
+	case $want in *,code,*)
+		while IFS= read -r n; do
+			cnt[code.swallow-py]=$((${cnt[code.swallow-py]:-0} + 1)); nstrong=$((nstrong + 1))
+			[ "$quiet" = 1 ] || printf '%s:%s: [s] code.swallow-py  except block with only pass\n' "$label" "$n"
+		done < <(awk '/^[ \t]*except([ (:]|$)/ {e=NR; next} e && /^[ \t]*(pass|\.\.\.)[ \t]*$/ && NR==e+1 {print NR} {e=0}' "$file") ;;
+	esac
+}
+
+stats() { # FILE : numbers about the prose of a file
+	blank_fences "$1" | awk -v f="$1" '
+	{ gsub(/`[^`]*`/, ""); if ($0 ~ /^[ \t]*[-*] /) bul++; if ($0 ~ /^#+ /) head++; t = t " " $0 }
+	END {
+		x = t; em = gsub(/—/, "", x); x = t; en = gsub(/–/, "", x); x = t; bold = gsub(/\*\*[^*]+\*\*/, "", x)
+		n = split(t, w, /[ \t\n]+/); words = 0; for (i = 1; i <= n; i++) if (w[i] != "") words++
+		s = split(t, sent, /[.!?]+[ \t]+/); cnt = 0; sum = 0; sq = 0
+		for (i = 1; i <= s; i++) { k = split(sent[i], a, /[ \t]+/); c = 0; for (j = 1; j <= k; j++) if (a[j] != "") c++; if (c > 0) { cnt++; sum += c; sq += c * c } }
+		mean = cnt ? sum / cnt : 0; sd = cnt ? sqrt(sq / cnt - mean * mean) : 0
+		per = words ? 1000 * em / words : 0
+		printf "profile %s: words=%d sentences=%d mean=%.1f sd=%.1f em-dash=%d (%.1f/1000w) en-dash=%d bold=%d bullets=%d headings=%d\n", f, words, cnt, mean, sd, em, per, en, bul + 0, head + 0, bold
+	}'
+}
+
+scan_file() {
+	local f=$1 k=$kinds
+	if [ -z "$k" ]; then
+		if is_code "$f"; then k="code,prose,copy"; else k="prose,doc,copy"; fi
+	fi
+	scan "$f" "$f" "$k"
+	if [ "$profile" = 1 ] && ! is_code "$f"; then stats "$f"; fi
+}
+
+if [ "$commits" -gt 0 ]; then
+	git rev-parse --git-dir >/dev/null 2>&1 || { echo "unslop-check: not a git repo" >&2; exit 2; }
+	for h in $(git log -n "$commits" --format=%h); do
+		git log -n 1 --format=%B "$h" >"$tmp/msg"
+		scan "$h" "$tmp/msg" "${kinds:-commit,prose,copy}"
+		subj=$(head -1 "$tmp/msg")
+		if [ "${#subj}" -gt 72 ]; then
+			cnt[commit.long-subject]=$((${cnt[commit.long-subject]:-0} + 1)); nweak=$((nweak + 1))
+			[ "$quiet" = 1 ] || printf '%s:1: [w] commit.long-subject  %s chars, keep the subject under 73\n' "$h" "${#subj}"
+		fi
+		case $subj in *.)
+			cnt[commit.period]=$((${cnt[commit.period]:-0} + 1)); nweak=$((nweak + 1))
+			[ "$quiet" = 1 ] || printf '%s:1: [w] commit.period  subject ends with a full stop\n' "$h" ;;
+		esac
+	done
+elif [ "$#" -eq 0 ]; then
+	cat >"$tmp/stdin"
+	scan "stdin" "$tmp/stdin" "${kinds:-prose,doc,copy}"
+	[ "$profile" = 1 ] && stats "$tmp/stdin"
+else
+	for a in "$@"; do
+		if [ -d "$a" ]; then
+			if git -C "$a" rev-parse --git-dir >/dev/null 2>&1; then
+				while IFS= read -r f; do is_code "$a/$f" || is_text "$a/$f" && scan_file "$a/$f"; done < <(git -C "$a" ls-files)
+			else
+				while IFS= read -r f; do is_code "$f" || is_text "$f" && scan_file "$f"; done < <(find "$a" -type f -not -path '*/.git/*')
+			fi
+		elif [ -f "$a" ]; then
+			scan_file "$a"
+		else
+			echo "unslop-check: no such file: $a" >&2
+		fi
+	done
+fi
+
+echo "== tells: $nstrong strong, $nweak weak =="
+for id in "${!cnt[@]}"; do printf '%5d %s\n' "${cnt[$id]}" "$id"; done | sort -rn | head -15
+[ "$nstrong" -eq 0 ]

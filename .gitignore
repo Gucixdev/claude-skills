@@ -9,3 +9,7 @@
 sweep.tsv
 *.gguf
 *.safetensors
+
+# python bytecode
+__pycache__/
+*.pyc

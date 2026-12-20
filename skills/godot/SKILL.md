@@ -23,7 +23,7 @@ metadata:
 ## Connections (both start with the app)
 
 - Godot: toolbox tool `godot_mcp_server` on port 9090 (next free up to 9094) in any project with `addons/toolbox`
-  enabled (core, scrollsouls, web; `new_project.sh` sets it up). Bridge `~/dev/godot/core/godot-mcp-bridge.mjs`,
+  enabled (core, dungeon-crawler, web; `new_project.sh` sets it up). Bridge `~/dev/godot/core/godot-mcp-bridge.mjs`,
   reconnects lazily. Several editors: `godot_instances`, then `godot_use {project}`; `godot_status` for health.
 - Blender: add-on server on 9876, started by `~/.config/blender/mcp/blendermcp_autostart.py` on every GUI launch.
   After installing a new Blender version run `~/.config/blender/mcp/run` once. `blender -b` never serves.

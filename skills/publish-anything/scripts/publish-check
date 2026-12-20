@@ -19,6 +19,7 @@
 #              "seamless", "comprehensive", "leverage", "delve", "It's important to", "Note that", and the
 #              self-justifying phrases ("not theater", "honest gap", "documented, not hidden")
 # PUBLISH_CHECK_PUBLIC=NAME: a name of yours that is public on purpose (the GitHub account) and is not reported.
+# PUBLISH_CHECK_NAMES=FILE: your own names and words, one a line (# comments); any case, reported as "name".
 # Deliberate mentions go on a line containing "publish-check: ok" and are skipped.
 # Exit 0 clean, 1 findings, 2 bad usage.
 
@@ -35,7 +36,7 @@ done
 cd "$repo" 2> /dev/null && git rev-parse --git-dir > /dev/null 2>&1 || { echo "publish-check: not a git repo: $repo" >&2; exit 2; }
 
 tally=$(mktemp) || exit 2
-trap 'rm -f "$tally" "${TMPDIR:-/tmp}/pc.$$"' EXIT
+trap 'rm -f "$tally" "${TMPDIR:-/tmp}/pc.$$" "${TMPDIR:-/tmp}/pc.$$.names"' EXIT
 report() { # report KIND: findings from stdin, one per line, duplicates dropped
 	sort -u | while IFS= read -r l; do
 		case $l in *"publish-check: ok"*) continue ;; esac
@@ -56,14 +57,25 @@ scan() { # scan GREP-ARGS...: matches over the file list as file:line:text
 }
 
 echo "== secrets =="
+# gitleaks only adds to the checks below; a hit it does not print still counts. Its values come redacted, so these
+# lines skip the masking, which would eat the file names too.
+if command -v gitleaks > /dev/null; then
+	gl=$(gitleaks dir . -v --no-banner --no-color --redact -l warn 2> /dev/null)
+	glrc=$?
+	hits=$(printf '%s\n' "$gl" | awk '
+		function out() { if (file != "") print file ":" line " gitleaks " rule; file = line = rule = "" }
+		/^RuleID:/ { if (rule != "") out(); rule = $2 }
+		/^File:/ { file = $0; sub(/^File:[ \t]*/, "", file) }
+		/^Line:/ { line = $2 }
+		/^$/ { out() }
+		END { out() }')
+	if [ -z "$hits" ] && [ "$glrc" != 0 ]; then hits="gitleaks exit $glrc: run 'gitleaks dir . -v --redact' here"; fi
+	[ -z "$hits" ] || report secret <<< "$hits"
+fi
 {
-	if command -v gitleaks > /dev/null; then
-		gitleaks dir . --no-banner --redact -l warn 2>&1 | grep -E 'File:|Line:|RuleID:' | paste - - -
-	else
 		scan -E 'gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk-[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----'
 		scan -iE '(passw(or)?d|secret|token|api[_-]?key)[[:space:]]*[:=][[:space:]]*(["'"'"'][A-Za-z0-9/+_.-]{8,}|[A-Za-z0-9/+_.-]{8,}($|[^A-Za-z0-9/+_.(:-]|:($|[^:])))' |
 			grep -viE '\$\{?[A-Za-z_(]|<[a-z _-]+>|your[-_ ]|example|changeme|xxxx|\.\.\.|getenv|environ|read -|: *$'
-	fi
 	# a password sent to a reserved example host (RFC 2606) cannot be a real one; those URLs leave the line first
 	scan -E '://[^/[:space:]:@]+:[^/[:space:]@]+@[A-Za-z0-9.-]+' | awk '{
 		t = $0
@@ -82,6 +94,13 @@ echo "== identity =="
 } 2> /dev/null | awk 'length($0) >= 4 && !seen[$0]++' | grep -viE '^(root|user|admin)$|noreply' |
 	grep -vixF -- "${PUBLISH_CHECK_PUBLIC:-}" > "${TMPDIR:-/tmp}/pc.$$"
 if [ -s "${TMPDIR:-/tmp}/pc.$$" ]; then scan -iFf "${TMPDIR:-/tmp}/pc.$$" | report identity; fi
+
+# the owner's own list (names and words that must not go public), kept outside the scanned repo
+echo "== names =="
+if [ -n "${PUBLISH_CHECK_NAMES:-}" ]; then
+	grep -vE '^[[:space:]]*(#|$)' "$PUBLISH_CHECK_NAMES" > "${TMPDIR:-/tmp}/pc.$$.names" || :
+	[ ! -s "${TMPDIR:-/tmp}/pc.$$.names" ] || scan -iFf "${TMPDIR:-/tmp}/pc.$$.names" | report name
+fi
 
 echo "== paths =="
 # made-up names (/home/user, /home/demo, one letter) are taken out of the line first, then what is left is judged
@@ -103,6 +122,7 @@ if [ "$hist" = 1 ]; then
 	git rev-parse '@{u}' > /dev/null 2>&1 || range=HEAD
 	git log --format='%H %ae %ce' "$range" | awk '{ if ($2 !~ /noreply/ || $3 !~ /noreply/) print $1 " author/committer e-mail is not a noreply address: " $2 " " $3 }' | report commit
 	git log --format='%an%n%cn%n%B' "$range" | grep -iF -f "${TMPDIR:-/tmp}/pc.$$" 2> /dev/null | report commit
+	[ ! -s "${TMPDIR:-/tmp}/pc.$$.names" ] || git log --format='%an%n%cn%n%B' "$range" | grep -iF -f "${TMPDIR:-/tmp}/pc.$$.names" | report commit
 fi
 
 found=$(wc -l < "$tally")

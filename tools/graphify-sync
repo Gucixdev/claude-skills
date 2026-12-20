@@ -196,17 +196,22 @@ if [ $watch = 1 ]; then
 	# a repo that has no graph yet (new, or never built) is built now; later changes come through inotify
 	for r in "${roots[@]}"; do [ -f "$r/graphify-out/graph.json" ] || nice -n 19 "$0" "$r" || true; done
 	while true; do
-		if read -r -t "$deb" f; then
+		got=0
+		read -r -t "$deb" f || got=$?
+		if [ $got = 0 ]; then
 			for r in "${roots[@]}"; do
 				case $f in "$r"/*) dirty[$r]=1 ;; esac
 			done
-		elif [ ${#dirty[@]} -gt 0 ]; then
+		elif [ $got -le 128 ]; then
+			break # inotifywait has ended: without this, read fails at once for ever and takes a whole core
+		elif [ ${#dirty[@]} -gt 0 ]; then # quiet for $deb seconds
 			for r in "${!dirty[@]}"; do nice -n 19 "$0" "$r" || true; done
 			dirty=()
 		fi
 	done < <(timeout "$again" inotifywait -m -q -e close_write,create,delete,moved_to,moved_from --exclude "$skip" --format '%w%f' --fromfile "$watchlist")
 	for r in "${!dirty[@]}"; do nice -n 19 "$0" "$r" || true; done
 	dirty=()
+	sleep 1
 	done
 	exit 0
 fi

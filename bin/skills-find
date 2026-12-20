@@ -25,7 +25,8 @@ def load_chunks(root, only=()):
     for dp, dn, fn in os.walk(root):
         dn[:] = sorted(d for d in dn if d not in ("trash", "synced", "tests", "scripts"))
         for f in sorted(fn):
-            if not f.endswith(".md"): continue
+            if not f.endswith(".md") or (f == "parts.md" and os.path.basename(dp) == "references"):
+                continue  # parts.md lists the other parts again: found, it would stand before the part itself
             p = os.path.join(dp, f)
             rel = os.path.relpath(p, os.path.dirname(root))
             skill = os.path.relpath(p, root).split(os.sep)
@@ -42,6 +43,9 @@ def load_chunks(root, only=()):
             def flush():
                 nonlocal buf, start
                 text = "\n".join(buf).strip("\n")
+                listed = [l for l in text.split("\n") if l.strip() and not l.startswith("#")]
+                if listed and all(l.startswith("- [") and "](references/" in l for l in listed):
+                    text = ""  # nothing but links to the parts: a list, the parts themselves hold what it names
                 if text.strip():
                     t = tok(text) + 2 * tok(head)
                     chunks.append((rel, start, text, t, head))

@@ -83,8 +83,8 @@ and a repo's own CLAUDE.md still come first.
 - Surgical (3) and `evolve`: a broken tool that blocks the task is part of the task. Any other improvement is its own
   change and commit, named in the report, never mixed into the task's diff.
 - Surgical (3) and `rules (trash-not-rm)`: orphaned lines are edited out; an orphaned file goes to the trash.
-- Simplicity (2): the ladder is `code (ponytail)`; in C++ a helper built the second time (`cpp`) is not single-use.
+- Simplicity (2): the ladder is `code (ponytail)`; in C++ a helper built the second time (`languages (cpp)`) is not single-use.
 - Goal-driven (4): the loop is `workflow (goal-loop)`, the proof is `code (done)`.
 
-`hooks/karpathy_gate` enforces part of it (a plan before a code edit, no whole-file Write over code, a named success
-criterion at the end); `KARPATHY_GATE=off` turns it off.
+No hook enforces it (2026-11-26, his words: "karpathy nie powinien byc gatem tylko skillem"): `karpathy_gate` refused
+one edit of a parallel batch while the others went through, so the change landed half done. It is in `trash/hooks/`.

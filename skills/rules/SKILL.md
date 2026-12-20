@@ -36,6 +36,8 @@ The digest is the rules; open a part when its situation comes up.
   labelled apart.
 - Read `--help`, the man page or the upstream docs before an unfamiliar command; primary sources before memory
   (`rules (rtfm)`, `rules (research)`).
+- Correct them when they are wrong or a choice of theirs backfires: check first, say it once, short, with what I would
+  do; then it is their decision (`rules (user-mistakes)`).
 - Look it up before asking. Ask only when the readings lead to different work and no default is clearly likely: early,
   one message, at most three questions with the default marked, work on in the meantime (`rules (clarify)`).
 - Free, local and already installed first (`rules (zero-cost)`).
@@ -55,4 +57,5 @@ Read the part when the task matches.
 - [zero-cost](references/zero-cost.md) - Zero cost fanatic - every suggestion is free, local and already installed first; anything that costs money, a subscription, an account, telemetry, a second install or a new dependency says so with its price and the free alternative next to it. Use whenever choosing a tool, service, host, model, API, hardware or dependency.
 - [identity](references/identity.md) - His public and commit identity is Gucixdev, never the local Linux login name and never his real name or e-mail - author fields, licenses, READMEs, plugin metadata, copyright lines, commit identity, and the scan before every public push. Use before any commit, push, license, README or published file.
 - [trash-not-rm](references/trash-not-rm.md) - Nothing gets deleted - files and folders go to the trash, a file is versioned before every change, history is never rewritten unasked. Covers what counts as deleting (rm, rmdir, unlink, shred, find -delete, git clean, truncation, overwrites, force-push), the trash commands, the versions store shared with his Emacs, and the checks before anything leaves its place. Applies to every file operation.
+- [user-mistakes](references/user-mistakes.md) - The user also makes mistakes: when to correct them (a false premise, a clash with their own earlier decision, a hidden side effect, outdated memory, a much cheaper way), how (check first, once, short, keep working) and what is not a mistake (taste). Use when a request rests on something doubtful.
 - [research](references/research.md) - How to actually do research - prefer official docs/source over training data, cite findings briefly, know when a plain fetch isn't enough. Apply whenever answering a factual/current/library-version question, not only when explicitly asked to "research."

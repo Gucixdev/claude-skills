@@ -59,6 +59,7 @@ On his machine, built beside notts; each explains itself with `--help`.
 - `automate-everything` #automation #scripts #bash #workflow #tokens #dev #domain-code
 - `conventions` #conventions #commits #readme #docs #email #git #writing #dev #domain-publishing
 - `languages` #dev #c #c89 #cpp #rust #python #bash #sh #go #perl #typescript #elisp #standards #portability #quality #lint #unsafe #domain-code
+- `mxp-usage` #mcp #mxp #codemode #graphify #memory #agents #workflow #tokens #domain-meta
 - `orchestrator` #agents #delegation #providers #llm #council #workflow #skills #routing #cli #mcp #domain-meta
 - `publish-anything` #publish #secrets #privacy #comments #github #release #security #quality #domain-publishing
 - `skill-everything` #thirdparties #meta #skills #memory #domain-meta

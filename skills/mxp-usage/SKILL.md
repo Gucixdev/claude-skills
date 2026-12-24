@@ -34,8 +34,8 @@ through MXP. Build the adapters, use them, write down every friction so it is cl
 | Licence of a package | `adapters.license.ask('MIT')` (not mediactx) |
 | Documents, images, video, meshes, fonts | `mediactx` (`read`, `probe`, `edit`, `make`) |
 
-Inside `codemode.run` TypeScript: `tools.server.tool({...})` calls any gateway tool, `adapters.list()` names the
-adapters (loaded only when the script names them), `omni.llm.ask` is the model router. Bash has `mx server.tool '{json}'`.
+Inside `codemode.run` TypeScript: `tools.server.tool({...})` calls any gateway tool, `await adapters.list()` names the
+adapters (async, without `await` it prints `{}`; loaded only when the script names them), `omni.llm.ask` is the model router. Bash has `mx server.tool '{json}'`.
 
 ## Start of a task
 
